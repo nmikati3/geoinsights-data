@@ -15,11 +15,11 @@ def main():
     )
 
     join_datasets_reports(
-        'geopolitics/sanctions/collected_translated_classified_with_content_reclassified_summarized_countries_clustered_with_source_info.csv',
-        'cyber/events/collected_translated_classified_with_content_reclassified_summarized_countries_sectors_other_labels_clustered_with_source_info.csv',
-        'geopolitics/military-aid/collected_translated_classified_with_content_reclassified_summarized_countries_clustered_with_source_info.csv',
-        'geopolitics/summits/collected_translated_classified_with_content_reclassified_summarized_countries_clustered_with_source_info.csv',
-        'geopolitics/military-offensive/collected_translated_classified_with_content_reclassified_summarized_countries_clustered_with_source_info.csv'
+        'geopolitics/sanctions/collected_translated_classified_with_content_reclassified_summarized_countries_clustered.csv',
+        'cyber/events/collected_translated_classified_with_content_reclassified_summarized_countries_sectors_other_labels_clustered.csv',
+        'geopolitics/military-aid/collected_translated_classified_with_content_reclassified_summarized_countries_clustered.csv',
+        'geopolitics/summits/collected_translated_classified_with_content_reclassified_summarized_countries_clustered.csv',
+        'geopolitics/military-offensive/collected_translated_classified_with_content_reclassified_summarized_countries_clustered.csv'
     )
 
 if __name__ == "__main__":

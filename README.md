@@ -28,7 +28,7 @@ An incident looks roughly like this (illustrative):
 
 ## Architecture
 
-Five domains run as parallel tasks of a single Cloud Run Job (`CLOUD_RUN_TASK_INDEX` 0–4). Each domain flows through the same 12-stage, **incremental** pipeline; a separate job joins the outputs.
+Five domains run as parallel tasks of a single Cloud Run Job (`CLOUD_RUN_TASK_INDEX` 0–4). Each domain flows through the same 10-stage, **incremental** pipeline; a separate job joins the outputs.
 
 ```mermaid
 flowchart TD
@@ -40,11 +40,10 @@ flowchart TD
         E --> F[summarize<br/>local Gemma LLM]
         F --> G[label<br/>LLM extraction + PolyFuzz normalization]
         G --> H[cluster<br/>temporal sliding-window embedding clustering]
-        H --> I[add_source_info<br/>outlet metadata join]
-        I --> J[incident_summarize<br/>aggregate reports - incident summary]
-        J --> K[compute_embeddings<br/>per-incident embeddings]
+        H --> I[incident_summarize<br/>aggregate reports - incident summary]
+        I --> J[compute_embeddings<br/>per-incident embeddings]
     end
-    K --> L[(Domain JSON / Parquet<br/>databases in GCS)]
+    J --> L[(Domain JSON / Parquet<br/>databases in GCS)]
     L --> M[join_datasets<br/>cross-domain schema unification]
     M --> N[(Unified geopolitical<br/>events database)]
 ```
@@ -66,7 +65,6 @@ flowchart TD
 ```
 geoinsights_data/
 ├── pipeline/        # Main orchestrator (5 parallel domain tasks) + Dockerfile
-├── sources/         # News-outlet metadata enrichment job + Dockerfile
 ├── join_datasets/   # Cross-domain merge job + Dockerfile
 ├── cyber/ military_aid/ military_offensive/ sanctions/ summits/
 │                    # Per-domain prompts.py + keywords.yaml

@@ -43,14 +43,7 @@ VARIABLES_REPORTS = [
     'incident_type',
     'incident_id',
     'incident_start_date',
-    'number_of_reports',
-    'source_country',
-    'source_ownership_structure',
-    'source_political_ideological_affiliation',
-    'source_geographic_focus',
-    'source_target_audience',
-    'source_journalistic_style',
-    'source_source_reliability'
+    'number_of_reports'
 ]
 
 def process_sanctions_incidents(sanctions):

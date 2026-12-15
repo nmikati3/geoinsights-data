@@ -1,6 +1,6 @@
 # Deployment
 
-GeoInsights runs as scheduled **Google Cloud Run Jobs**. The pipeline, the source-enrichment job, and the cross-domain join job each ship as their own container image (built from the `Dockerfile` in the respective subfolder under `geoinsights_data/`).
+GeoInsights runs as scheduled **Google Cloud Run Jobs**. The pipeline and the cross-domain join job each ship as their own container image (built from the `Dockerfile` in the respective subfolder under `geoinsights_data/`).
 
 Replace the placeholders below with your own values:
 

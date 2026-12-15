@@ -126,7 +126,7 @@ def main():
 
         bucket = get_bucket()
 
-        data = get_csv_data('cyber/events/collected_translated_classified_with_content_reclassified_summarized_countries_sectors_other_labels_clustered_with_source_info.csv',bucket)
+        data = get_csv_data('cyber/events/collected_translated_classified_with_content_reclassified_summarized_countries_sectors_other_labels_clustered.csv',bucket)
 
         data = data[[
             'url',
@@ -144,13 +144,6 @@ def main():
             'cleaned_attackers',
             'victims',
             'cleaned_cyber_incident_type',
-            'source_country',
-            'source_ownership_structure',
-            'source_political_ideological_affiliation',
-            'source_geographic_focus',
-            'source_target_audience',
-            'source_journalistic_style',
-            'source_source_reliability'
         ]].rename(columns={
             'date':'report_start_date',
             'num_reports':'number_of_reports_in_incident',
@@ -171,18 +164,6 @@ def main():
 
             data.loc[data[column] == '[nan]',column] = '[]'
             data[column] = data[column].fillna('[]')
-
-        for column in [
-            'source_country',
-            'source_ownership_structure',
-            'source_political_ideological_affiliation',
-            'source_geographic_focus',
-            'source_target_audience',
-            'source_journalistic_style',
-            'source_source_reliability'
-        ]:
-            data.loc[data[column] == 'nan',column] = ''
-            data[column] = data[column].fillna('')
 
         data['report_start_date'] = data['report_start_date'].astype(str).str[:10]
 
@@ -297,7 +278,7 @@ def main():
 
         bucket = get_bucket()
 
-        data = get_csv_data('geopolitics/military-aid/collected_translated_classified_with_content_reclassified_summarized_countries_clustered_with_source_info.csv',bucket)
+        data = get_csv_data('geopolitics/military-aid/collected_translated_classified_with_content_reclassified_summarized_countries_clustered.csv',bucket)
 
         data = data[[
             'url',
@@ -311,13 +292,6 @@ def main():
             'summary',
             'cleaned_providing_countries',
             'cleaned_receiving_countries',
-            'source_country',
-            'source_ownership_structure',
-            'source_political_ideological_affiliation',
-            'source_geographic_focus',
-            'source_target_audience',
-            'source_journalistic_style',
-            'source_source_reliability'
         ]].rename(columns={
             'date':'report_start_date',
             'num_reports':'number_of_reports_in_incident',
@@ -332,18 +306,6 @@ def main():
 
             data.loc[data[column] == '[nan]',column] = '[]'
             data[column] = data[column].fillna('[]')
-
-        for column in [
-            'source_country',
-            'source_ownership_structure',
-            'source_political_ideological_affiliation',
-            'source_geographic_focus',
-            'source_target_audience',
-            'source_journalistic_style',
-            'source_source_reliability'
-        ]:
-            data.loc[data[column] == 'nan',column] = ''
-            data[column] = data[column].fillna('')
 
         data['report_start_date'] = data['report_start_date'].astype(str).str[:10]
 
@@ -446,7 +408,7 @@ def main():
 
         bucket = get_bucket()
 
-        data = get_csv_data('geopolitics/military-offensive/collected_translated_classified_with_content_reclassified_summarized_countries_clustered_with_source_info.csv',bucket)
+        data = get_csv_data('geopolitics/military-offensive/collected_translated_classified_with_content_reclassified_summarized_countries_clustered.csv',bucket)
 
         data = data[[
             'url',
@@ -460,13 +422,6 @@ def main():
             'summary',
             'cleaned_attacking_countries',
             'cleaned_targeted_countries',
-            'source_country',
-            'source_ownership_structure',
-            'source_political_ideological_affiliation',
-            'source_geographic_focus',
-            'source_target_audience',
-            'source_journalistic_style',
-            'source_source_reliability'
         ]].rename(columns={
             'date':'report_start_date',
             'num_reports':'number_of_reports_in_incident',
@@ -481,18 +436,6 @@ def main():
 
             data.loc[data[column] == '[nan]',column] = '[]'
             data[column] = data[column].fillna('[]')
-
-        for column in [
-            'source_country',
-            'source_ownership_structure',
-            'source_political_ideological_affiliation',
-            'source_geographic_focus',
-            'source_target_audience',
-            'source_journalistic_style',
-            'source_source_reliability'
-        ]:
-            data.loc[data[column] == 'nan',column] = ''
-            data[column] = data[column].fillna('')
 
         data['report_start_date'] = data['report_start_date'].astype(str).str[:10]
 
@@ -596,7 +539,7 @@ def main():
 
         bucket = get_bucket()
 
-        data = get_csv_data('geopolitics/sanctions/collected_translated_classified_with_content_reclassified_summarized_countries_clustered_with_source_info.csv',bucket)
+        data = get_csv_data('geopolitics/sanctions/collected_translated_classified_with_content_reclassified_summarized_countries_clustered.csv',bucket)
 
         data = data[[
             'url',
@@ -610,13 +553,6 @@ def main():
             'summary',
             'cleaned_imposing_country',
             'cleaned_targeted_country',
-            'source_country',
-            'source_ownership_structure',
-            'source_political_ideological_affiliation',
-            'source_geographic_focus',
-            'source_target_audience',
-            'source_journalistic_style',
-            'source_source_reliability'
         ]].rename(columns={
             'date':'report_start_date',
             'num_reports':'number_of_reports_in_incident',
@@ -631,18 +567,6 @@ def main():
 
             data.loc[data[column] == '[nan]',column] = '[]'
             data[column] = data[column].fillna('[]')
-
-        for column in [
-            'source_country',
-            'source_ownership_structure',
-            'source_political_ideological_affiliation',
-            'source_geographic_focus',
-            'source_target_audience',
-            'source_journalistic_style',
-            'source_source_reliability'
-        ]:
-            data.loc[data[column] == 'nan',column] = ''
-            data[column] = data[column].fillna('')
 
         data['report_start_date'] = data['report_start_date'].astype(str).str[:10]
 
@@ -748,7 +672,7 @@ def main():
 
         bucket = get_bucket()
 
-        data = get_csv_data('geopolitics/summits/collected_translated_classified_with_content_reclassified_summarized_countries_clustered_with_source_info.csv',bucket)
+        data = get_csv_data('geopolitics/summits/collected_translated_classified_with_content_reclassified_summarized_countries_clustered.csv',bucket)
 
         data = data[[
             'url',
@@ -762,13 +686,6 @@ def main():
             'summary',
             'cleaned_participating_countries',
             'cleaned_summit_name',
-            'source_country',
-            'source_ownership_structure',
-            'source_political_ideological_affiliation',
-            'source_geographic_focus',
-            'source_target_audience',
-            'source_journalistic_style',
-            'source_source_reliability'
         ]].rename(columns={
             'date':'report_start_date',
             'num_reports':'number_of_reports_in_incident',
@@ -783,18 +700,6 @@ def main():
 
             data.loc[data[column] == '[nan]',column] = '[]'
             data[column] = data[column].fillna('[]')
-
-        for column in [
-            'source_country',
-            'source_ownership_structure',
-            'source_political_ideological_affiliation',
-            'source_geographic_focus',
-            'source_target_audience',
-            'source_journalistic_style',
-            'source_source_reliability'
-        ]:
-            data.loc[data[column] == 'nan',column] = ''
-            data[column] = data[column].fillna('')
 
         data['report_start_date'] = data['report_start_date'].astype(str).str[:10]
 

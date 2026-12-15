@@ -19,7 +19,6 @@ from geoinsights_data.utils.llm import (
 from geoinsights_data.utils.cluster import run_clustering
 from geoinsights_data.utils.incident_summarize import incident_summarize_data, compute_incident_embeddings_data
 import pandas as pd
-import ast
 
 
 def execute_task(
@@ -168,42 +167,6 @@ def cluster(read_file_path,threshold_cluster_all,threshold_recluster):
     return write_file_path
 
 
-def add_source_info(read_file_path):
-
-    bucket = get_bucket()
-    existing_sources = get_csv_data('sources/sources_analyzed.csv',bucket)
-
-    data = get_csv_data(read_file_path,bucket)
-
-    existing_sources = existing_sources[['source_url'] + [column_name for column_name in list(existing_sources) if column_name.startswith('cleaned')]]
-    existing_sources.columns = existing_sources.columns.str.replace('cleaned_','source_')
-
-    data['url'] = data['url'].apply(lambda x: ast.literal_eval(x))
-    data['source_url'] = data['source_url'].apply(lambda x: ast.literal_eval(x))
-
-    single_urls_df = data[data['url'].apply(lambda x: len(x) == 1)].reset_index(drop=True)
-    multiple_urls_df = data[data['url'].apply(lambda x: len(x) > 1)].reset_index(drop=True)
-
-    single_urls_df['url'] = single_urls_df['url'].apply(lambda x: list(x)[0])
-    single_urls_df['source_url'] = single_urls_df['source_url'].apply(lambda x: list(x)[0])
-
-    single_urls_df = pd.merge(single_urls_df,existing_sources,how='left',on='source_url')
-
-    multiple_urls_df = multiple_urls_df.explode('url').reset_index(drop=True)
-    multiple_urls_df['source_url'] = multiple_urls_df.apply(lambda x: [i for i in x['source_url'] if i in x['url']],axis=1)
-    multiple_urls_df['source_url'] = multiple_urls_df['source_url'].str[0]
-
-    multiple_urls_df = pd.merge(multiple_urls_df,existing_sources,how='left',on='source_url')
-
-    df = pd.concat([multiple_urls_df,single_urls_df]).reset_index(drop=True)
-
-    write_file_path = read_file_path.replace('.csv','_with_source_info.csv')
-
-    write_csv_data(df,write_file_path,bucket)
-
-    return write_file_path
-
-
 def incident_summarize(
         read_file_path,
         write_file_path,
@@ -300,9 +263,6 @@ def run_pipeline(
 
     file_path = cluster(file_path,threshold_cluster_all,threshold_recluster)
     print('Finished clustering')
-
-    file_path = add_source_info(file_path)
-    print('Finished adding source info')
 
     file_path = incident_summarize(
         file_path,
