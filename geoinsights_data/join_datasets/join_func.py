@@ -16,11 +16,9 @@ VARIABLES_INCIDENTS = [
     'initiating_countries',
     'benefiting_countries',
     'receiving_countries',
-    'receiving_economic_sectors',
     'initiators',
     'beneficiaries',
     'receivers',
-    'incident_sub_types',
     'incident_type',
     'incident_summary'
 ]
@@ -35,11 +33,9 @@ VARIABLES_REPORTS = [
     'initiating_countries',
     'benefiting_countries',
     'receiving_countries',
-    'receiving_economic_sectors',
     'initiators',
     'beneficiaries',
     'receivers',
-    'incident_sub_types',
     'incident_type',
     'incident_id',
     'incident_start_date',
@@ -81,11 +77,9 @@ def process_sanctions_incidents(sanctions):
         'cleaned_targeted_country':'receiving_countries'
     })
 
-    sanctions['receiving_economic_sectors'] = np.nan
     sanctions['receivers'] = np.nan
     sanctions['initiators'] = sanctions['initiating_countries']
     sanctions['beneficiaries'] = np.nan
-    sanctions['incident_sub_types'] = np.nan
     sanctions['benefiting_countries'] = np.nan
 
     sanctions['incident_id'] = 'sanctions-'+sanctions['incident_id']
@@ -129,15 +123,12 @@ def process_cyber_incidents(cyber):
         'summary':'summaries',
         'cleaned_attacking_countries':'initiating_countries',
         'cleaned_targeted_countries':'receiving_countries',
-        'cleaned_targeted_economic_sectors':'receiving_economic_sectors',
-        'cleaned_attackers':'initiators',
-        'cleaned_victims':'receivers',
-        'cleaned_cyber_incident_type':'incident_sub_types'
     })
 
     cyber['benefiting_countries'] = np.nan
+    cyber['initiators'] = np.nan
     cyber['beneficiaries'] = np.nan
-
+    cyber['receivers'] = np.nan
     cyber['incident_id'] = 'cyber-'+cyber['incident_id']
     cyber['incident_type'] = 'cyber'
 
@@ -181,13 +172,10 @@ def process_military_aid_incidents(military_aid):
         'cleaned_receiving_countries':'benefiting_countries',
     })
 
-    military_aid['receiving_economic_sectors'] = np.nan
     military_aid['receiving_countries'] = np.nan
     military_aid['receivers'] = np.nan
     military_aid['initiators'] = military_aid['initiating_countries']
     military_aid['beneficiaries'] = military_aid['benefiting_countries']
-    military_aid['incident_sub_types'] = np.nan
-
     military_aid['incident_id'] = 'military-aid-'+military_aid['incident_id']
     military_aid['incident_type'] = 'military-aid'
 
@@ -219,16 +207,13 @@ def process_summits_incidents(summits):
         'content_with_date':'content_list',
         'summary':'summaries',
         'cleaned_participating_countries':'initiating_countries',
-        'cleaned_summit_name':'incident_sub_types'
     })
 
-    summits['receiving_economic_sectors'] = np.nan
     summits['receiving_countries'] = np.nan
     summits['benefiting_countries'] = np.nan
     summits['receivers'] = np.nan
     summits['initiators'] = summits['initiating_countries']
     summits['beneficiaries'] = np.nan
-
     summits['incident_id'] = 'international-summits-'+summits['incident_id']
     summits['incident_type'] = 'summits'
 
@@ -272,13 +257,10 @@ def process_military_offensive_incidents(military_offensive):
         'cleaned_targeted_countries':'receiving_countries',
     })
 
-    military_offensive['receiving_economic_sectors'] = np.nan
     military_offensive['benefiting_countries'] = np.nan
     military_offensive['receivers'] = military_offensive['receiving_countries']
     military_offensive['initiators'] = military_offensive['initiating_countries']
     military_offensive['beneficiaries'] = np.nan
-    military_offensive['incident_sub_types'] = np.nan
-
     military_offensive['incident_id'] = 'military-offensive-'+military_offensive['incident_id']
     military_offensive['incident_type'] = 'military-offensive'
 
@@ -319,11 +301,9 @@ def process_sanctions_reports(sanctions):
         'cleaned_targeted_country':'receiving_countries'
     })
 
-    sanctions['receiving_economic_sectors'] = np.nan
     sanctions['receivers'] = np.nan
     sanctions['initiators'] = sanctions['initiating_countries']
     sanctions['beneficiaries'] = np.nan
-    sanctions['incident_sub_types'] = np.nan
     sanctions['benefiting_countries'] = np.nan
 
     sanctions['incident_id'] = 'sanctions-'+sanctions['incident_id']
@@ -375,15 +355,12 @@ def process_cyber_reports(cyber):
         'num_reports':'number_of_reports',
         'cleaned_attacking_countries':'initiating_countries',
         'cleaned_targeted_countries':'receiving_countries',
-        'cleaned_targeted_economic_sectors':'receiving_economic_sectors',
-        'cleaned_attackers':'initiators',
-        'victims':'receivers',
-        'cleaned_cyber_incident_type':'incident_sub_types'
     })
 
     cyber['benefiting_countries'] = np.nan
+    cyber['initiators'] = np.nan
     cyber['beneficiaries'] = np.nan
-
+    cyber['receivers'] = np.nan
     cyber['report_id'] = 'cyber-'+cyber['report_id']
     cyber['incident_id'] = 'cyber-'+cyber['incident_id']
     cyber['incident_type'] = 'cyber'
@@ -435,13 +412,10 @@ def process_military_aid_reports(military_aid):
         'cleaned_receiving_countries':'benefiting_countries',
     })
 
-    military_aid['receiving_economic_sectors'] = np.nan
     military_aid['receiving_countries'] = np.nan
     military_aid['receivers'] = np.nan
     military_aid['initiators'] = military_aid['initiating_countries']
     military_aid['beneficiaries'] = military_aid['benefiting_countries']
-    military_aid['incident_sub_types'] = np.nan
-
     military_aid['report_id'] = 'military-aid-'+military_aid['report_id']
     military_aid['incident_id'] = 'military-aid-'+military_aid['incident_id']
     military_aid['incident_type'] = 'military-aid'
@@ -480,16 +454,13 @@ def process_summits_reports(summits):
     summits = summits.rename(columns={
         'num_reports':'number_of_reports',
         'cleaned_participating_countries':'initiating_countries',
-        'cleaned_summit_name':'incident_sub_types'
     })
 
-    summits['receiving_economic_sectors'] = np.nan
     summits['receiving_countries'] = np.nan
     summits['benefiting_countries'] = np.nan
     summits['receivers'] = np.nan
     summits['initiators'] = summits['initiating_countries']
     summits['beneficiaries'] = np.nan
-
     summits['report_id'] = 'international-summits-'+summits['report_id']
     summits['incident_id'] = 'international-summits-'+summits['incident_id']
     summits['incident_type'] = 'summits'
@@ -541,13 +512,10 @@ def process_military_offensive_reports(military_offensive):
         'cleaned_targeted_countries':'receiving_countries',
     })
 
-    military_offensive['receiving_economic_sectors'] = np.nan
     military_offensive['benefiting_countries'] = np.nan
     military_offensive['receivers'] = military_offensive['receiving_countries']
     military_offensive['initiators'] = military_offensive['initiating_countries']
     military_offensive['beneficiaries'] = np.nan
-    military_offensive['incident_sub_types'] = np.nan
-
     military_offensive['report_id'] = 'military-offensive-'+military_offensive['report_id']
     military_offensive['incident_id'] = 'military-offensive-'+military_offensive['incident_id']
     military_offensive['incident_type'] = 'military-offensive'
@@ -599,10 +567,8 @@ def merge_datasets_incidents(datasets):
     list_columns = [
         'benefiting_countries',
         'receiving_countries',
-        'receiving_economic_sectors',
         'beneficiaries',
-        'receivers',
-        'incident_sub_types'
+        'receivers'
     ]
 
     for column in list_columns:
@@ -616,11 +582,9 @@ def merge_datasets_incidents(datasets):
     incidents['initiating_countries'] = incidents['initiating_countries'].apply(lambda x: json.dumps(ast.literal_eval(x)))
     incidents['benefiting_countries'] = incidents['benefiting_countries'].apply(lambda x: json.dumps(ast.literal_eval(x)))
     incidents['receiving_countries'] = incidents['receiving_countries'].apply(lambda x: json.dumps(ast.literal_eval(x)))
-    incidents['receiving_economic_sectors'] = incidents['receiving_economic_sectors'].apply(lambda x: json.dumps(ast.literal_eval(x)))
     incidents['initiators'] = incidents['initiators'].apply(lambda x: json.dumps(ast.literal_eval(x)))
     incidents['beneficiaries'] = incidents['beneficiaries'].apply(lambda x: json.dumps(ast.literal_eval(x)))
     incidents['receivers'] = incidents['receivers'].apply(lambda x: json.dumps(ast.literal_eval(x)))
-    incidents['incident_sub_types'] = incidents['incident_sub_types'].apply(lambda x: json.dumps([i for i in eval(x,{"__builtins__": None}, {"nan": np.nan}) if pd.notna(i)]))
 
     incidents['number_of_distinct_receivers'] = incidents['receivers'].apply(lambda x: len(set(x)))
 
@@ -635,7 +599,6 @@ def merge_datasets_reports(sanctions,cyber,military_aid,summits,military_offensi
         'initiating_countries',
         'benefiting_countries',
         'receiving_countries',
-        'receiving_economic_sectors',
         'initiators',
         'beneficiaries',
         'receivers'
@@ -654,8 +617,7 @@ def merge_datasets_reports(sanctions,cyber,military_aid,summits,military_offensi
         'number_of_reports':'number_of_reports_in_incident',
         'initiating_countries':'normalized_initiating_countries',
         'benefiting_countries':'normalized_benefiting_countries',
-        'receiving_countries':'normalized_receiving_countries',
-        'receiving_economic_sectors':'normalized_receiving_economic_sectors'
+        'receiving_countries':'normalized_receiving_countries'
     })
 
     return reports
@@ -743,11 +705,9 @@ def join_datasets_incidents(
         'initiating_countries',
         'benefiting_countries',
         'receiving_countries',
-        'receiving_economic_sectors',
         'initiators',
         'beneficiaries',
         'receivers',
-        'incident_sub_types',
         'incident_type'
     ]].rename(columns={
         'number_of_reports':'number_of_reports_in_incident',
@@ -757,8 +717,7 @@ def join_datasets_incidents(
         'source_url':'source_url_list',
         'initiating_countries':'normalized_initiating_countries',
         'benefiting_countries':'normalized_benefiting_countries',
-        'receiving_countries':'normalized_receiving_countries',
-        'receiving_economic_sectors':'normalized_receiving_economic_sectors'
+        'receiving_countries':'normalized_receiving_countries'
     })
 
     incidents_for_json['incident_summary'] = incidents_for_json['incident_summary'].str.split('\n').str[1:].apply(lambda x: '\n'.join(x)) #removing the date from the incident summary

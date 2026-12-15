@@ -173,9 +173,7 @@ def incident_summarize(
         system_prompt,
         columns_list_to_list,
         columns_string_to_list,
-        columns_added,
-        clean_victims=False,
-        clean_victims_system_prompt=None
+        columns_added
     ):
 
     bucket = get_bucket()
@@ -189,9 +187,7 @@ def incident_summarize(
         system_prompt,
         columns_list_to_list,
         columns_string_to_list,
-        columns_added,
-        clean_victims=clean_victims,
-        clean_victims_system_prompt=clean_victims_system_prompt
+        columns_added
     )
 
     write_csv_data(data,write_file_path,bucket)
@@ -227,9 +223,7 @@ def run_pipeline(
     incident_summarize_system_prompt,
     incident_columns_list_to_list,
     incident_columns_string_to_list,
-    incident_columns_added,
-    incident_clean_victims,
-    incident_clean_victims_system_prompt
+    incident_columns_added
 ):
 
     file_path = collect(file_path,yaml_path)
@@ -270,9 +264,7 @@ def run_pipeline(
         incident_summarize_system_prompt,
         incident_columns_list_to_list,
         incident_columns_string_to_list,
-        incident_columns_added,
-        incident_clean_victims,
-        incident_clean_victims_system_prompt
+        incident_columns_added
     )
     print('Finished creating incident table')
 

@@ -11,7 +11,6 @@ PyYAML
 pycountry
 polyfuzz
 scikit-learn
-attackcti
 interruptingcow
 db-dtypes
 setuptools>=81.0.0

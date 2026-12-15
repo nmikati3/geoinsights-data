@@ -34,7 +34,7 @@ All your answers MUST be in English.
   return system_prompt
 
 
-def compute_label_countries_and_summit_names_in_article_system_prompt():
+def compute_label_countries_in_article_system_prompt():
 
   countries = get_countries()
 
@@ -47,8 +47,7 @@ Your goal is to extract information from articles describing international summi
 You will be provided with a list of articles, and you will output a json object containing the following information:
 
 {{
-    participating_countries: string[] // the list of countries that participated in the summit based on the article's content. Be careful not to include countries that are not participating in the summit. For example, you would not include Russia at a NATO summit even if it is mentioned,
-    summit_name: string // the name of the summit based on the article's content, for example: "G7", "NATO", "G20", "ASEAN", "UN", etc.
+    participating_countries: string[] // the list of countries that participated in the summit based on the article's content. Be careful not to include countries that are not participating in the summit. For example, you would not include Russia at a NATO summit even if it is mentioned
 }}
 </format>
 

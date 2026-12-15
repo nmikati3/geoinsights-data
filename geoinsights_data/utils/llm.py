@@ -4,8 +4,6 @@ import numpy as np
 import pandas as pd
 import ast
 from polyfuzz import PolyFuzz
-from pydantic import BaseModel
-from typing import List
 from geoinsights_data.utils.local_llms import get_labels_local_llm
 
 
@@ -124,22 +122,6 @@ def get_labels(content,system_prompt):
   )
 
   return response.choices[0].message.content
-
-
-def get_structured_labels(content,system_prompt,Structure):
-
-    response = CLIENT.beta.chat.completions.parse(
-      model=MODEL_NAME,
-      temperature=0,
-      top_p=0,
-      response_format=Structure,
-      messages=[
-          {"role": "system","content": system_prompt},
-          {"role": "user","content": content}
-      ]
-    )
-
-    return response.choices[0].message.parsed
 
 
 def exact_match(target,source):
@@ -273,35 +255,5 @@ def label(to_label_df,system_prompt,columns):
 
   return to_label_df
 
-
-def clean_victims_in_data(to_summarize,system_prompt):
-
-  class Victims(BaseModel):
-    victims: List[str]
-
-  ids = list(to_summarize['incident_id'])
-  initial_victims = list(to_summarize['victims'])
-  ids_seen = []
-  victims = []
-
-  for i in range(len(ids)):
-    try:
-      victims.append(get_structured_labels(str(set(initial_victims[i])),system_prompt,Victims).victims)
-      ids_seen.append(ids[i])
-    except Exception as e:
-      victims.append(list(set(initial_victims[i])))
-      ids_seen.append(ids[i])
-
-  to_summarize['cleaned_victims'] = victims
-  to_summarize['cleaned_victims'] = to_summarize['cleaned_victims'].apply(lambda x: list(set(x)))
-
-  to_summarize = to_summarize.drop(columns=['victims'])
-
-  to_summarize['cleaned_victims'] = to_summarize['cleaned_victims'].apply(lambda x: list(set(x)))
-  to_summarize['number_of_victims'] = to_summarize['cleaned_victims'].apply(lambda x: len(x))
-
-  return to_summarize
-
-  
 
   

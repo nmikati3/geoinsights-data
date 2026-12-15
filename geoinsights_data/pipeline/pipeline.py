@@ -1,8 +1,5 @@
 from geoinsights_data.utils.collect import (
     get_countries,
-    get_sectors,
-    get_cyber_incident_types,
-    get_threat_actors,
     get_bucket,
     get_csv_data
 )
@@ -19,10 +16,7 @@ def main():
             compute_llm_classify_article_system_prompt,
             compute_summarize_article_system_prompt,
             compute_label_countries_in_article_system_prompt,
-            compute_label_sectors_in_article_system_prompt,
-            compute_label_other_labels_in_article_system_prompt,
-            compute_incident_summary_system_prompt,
-            compute_clean_victims_system_prompt
+            compute_incident_summary_system_prompt
         )
 
         columns_countries = {
@@ -40,68 +34,20 @@ def main():
             }
         }
 
-        columns_sectors = {
-            "targeted_economic_sectors": {
-                "column_type":"list",
-                "reference_labels":get_sectors(),
-                "matching_type":"fuzzy",
-                "threshold":0.7
-            }
-        }
-
-        columns_other_labels = {
-            "attackers": {
-                "column_type":"list",
-                "reference_labels":get_threat_actors(),
-                "matching_type":"exact",
-                "threshold":1
-            },
-            "victims": {
-                "column_type":"",
-                "reference_labels":[],
-                "matching_type":"no matching",
-                "threshold":None
-            },
-            "cyber_incident_type": {
-                "column_type":"string",
-                "reference_labels":get_cyber_incident_types(),
-                "matching_type":"fuzzy",
-                "threshold":0.7
-            },
-        }
-
         incident_columns_list_to_list = [
             'cleaned_attacking_countries',
             'cleaned_targeted_countries',
-            'cleaned_targeted_economic_sectors',
-            'cleaned_attackers',
-            'victims'
         ]
 
-        incident_columns_string_to_list = [
-            'cleaned_cyber_incident_type'
-        ]
+        incident_columns_string_to_list = []
 
-        incident_columns_added = [
-            'cleaned_victims',
-            'number_of_victims'
-        ]
+        incident_columns_added = []
 
         labels = [
             {
                 'system_prompt':compute_label_countries_in_article_system_prompt(),
                 'columns':columns_countries,
                 'path_to_add':'countries'
-            },
-            {
-                'system_prompt':compute_label_sectors_in_article_system_prompt(),
-                'columns':columns_sectors,
-                'path_to_add':'sectors'
-            },
-            {
-                'system_prompt':compute_label_other_labels_in_article_system_prompt(),
-                'columns':columns_other_labels,
-                'path_to_add':'other_labels'
             }
         ]
 
@@ -119,14 +65,12 @@ def main():
             incident_summarize_system_prompt=compute_incident_summary_system_prompt(),
             incident_columns_list_to_list=incident_columns_list_to_list,
             incident_columns_string_to_list=incident_columns_string_to_list,
-            incident_columns_added=incident_columns_added,
-            incident_clean_victims=True,
-            incident_clean_victims_system_prompt=compute_clean_victims_system_prompt()
+            incident_columns_added=incident_columns_added
         )
 
         bucket = get_bucket()
 
-        data = get_csv_data('cyber/events/collected_translated_classified_with_content_reclassified_summarized_countries_sectors_other_labels_clustered.csv',bucket)
+        data = get_csv_data('cyber/events/collected_translated_classified_with_content_reclassified_summarized_countries_clustered.csv',bucket)
 
         data = data[[
             'url',
@@ -140,26 +84,16 @@ def main():
             'summary',
             'cleaned_attacking_countries',
             'cleaned_targeted_countries',
-            'cleaned_targeted_economic_sectors',
-            'cleaned_attackers',
-            'victims',
-            'cleaned_cyber_incident_type',
         ]].rename(columns={
             'date':'report_start_date',
             'num_reports':'number_of_reports_in_incident',
             'cleaned_attacking_countries':'normalized_attacking_countries',
             'cleaned_targeted_countries':'normalized_targeted_countries',
-            'cleaned_targeted_economic_sectors':'normalized_targeted_sectors',
-            'cleaned_attackers':'normalized_attackers',
-            'cleaned_cyber_incident_type':'normalized_cyber_incident_type'
         })
 
         for column in [
             'normalized_attacking_countries',
             'normalized_targeted_countries',
-            'normalized_targeted_sectors',
-            'normalized_attackers',
-            'victims'
         ]:
 
             data.loc[data[column] == '[nan]',column] = '[]'
@@ -182,10 +116,6 @@ def main():
             'source_url',
             'cleaned_attacking_countries',
             'cleaned_targeted_countries',
-            'cleaned_targeted_economic_sectors',
-            'cleaned_attackers',
-            'cleaned_cyber_incident_type',
-            'cleaned_victims',
         ]].rename(columns={
             'number_of_reports':'number_of_reports_in_incident',
             'content_with_date':'content_list',
@@ -194,18 +124,11 @@ def main():
             'source_url':'source_url_list',
             'cleaned_attacking_countries':'normalized_attacking_countries',
             'cleaned_targeted_countries':'normalized_targeted_countries',
-            'cleaned_targeted_economic_sectors':'normalized_targeted_sectors',
-            'cleaned_attackers':'normalized_attackers',
-            'cleaned_cyber_incident_type':'normalized_cyber_incident_type',
-            'cleaned_victims':'normalized_victims'
         })
 
         for column in [
             'normalized_attacking_countries',
             'normalized_targeted_countries',
-            'normalized_targeted_sectors',
-            'normalized_attackers',
-            'normalized_victims'
         ]:
 
             data.loc[data[column] == '[nan]',column] = '[]'
@@ -271,9 +194,7 @@ def main():
             incident_summarize_system_prompt=compute_incident_summary_system_prompt(),
             incident_columns_list_to_list=incident_columns_list_to_list,
             incident_columns_string_to_list=incident_columns_string_to_list,
-            incident_columns_added=incident_columns_added,
-            incident_clean_victims=False,
-            incident_clean_victims_system_prompt=None
+            incident_columns_added=incident_columns_added
         )
 
         bucket = get_bucket()
@@ -401,9 +322,7 @@ def main():
             incident_summarize_system_prompt=compute_incident_summary_system_prompt(),
             incident_columns_list_to_list=incident_columns_list_to_list,
             incident_columns_string_to_list=incident_columns_string_to_list,
-            incident_columns_added=incident_columns_added,
-            incident_clean_victims=False,
-            incident_clean_victims_system_prompt=None
+            incident_columns_added=incident_columns_added
         )
 
         bucket = get_bucket()
@@ -532,9 +451,7 @@ def main():
             incident_summarize_system_prompt=compute_incident_summary_system_prompt(),
             incident_columns_list_to_list=incident_columns_list_to_list,
             incident_columns_string_to_list=incident_columns_string_to_list,
-            incident_columns_added=incident_columns_added,
-            incident_clean_victims=False,
-            incident_clean_victims_system_prompt=None
+            incident_columns_added=incident_columns_added
         )
 
         bucket = get_bucket()
@@ -612,10 +529,9 @@ def main():
         from geoinsights_data.summits.prompts import (
             compute_llm_classify_article_system_prompt,
             compute_summarize_article_system_prompt,
-            compute_label_countries_and_summit_names_in_article_system_prompt,
+            compute_label_countries_in_article_system_prompt,
             compute_incident_summary_system_prompt
         )
-        from geoinsights_data.utils.rules import clean_summit_names_rules
 
         columns_countries = {
             'participating_countries':{
@@ -623,13 +539,6 @@ def main():
                 'reference_labels':get_countries(),
                 'matching_type':'fuzzy',
                 'threshold':0.7
-            },
-            'summit_name':{
-                'column_type':'string',
-                'reference_labels':[],
-                'matching_type':'rules',
-                'rule':clean_summit_names_rules,
-                'threshold':None
             }
         }
 
@@ -637,15 +546,13 @@ def main():
             'cleaned_participating_countries'
         ]
 
-        incident_columns_string_to_list = [
-            'cleaned_summit_name'
-        ]
+        incident_columns_string_to_list = []
 
         incident_columns_added = []
 
         labels = [
             {
-                'system_prompt':compute_label_countries_and_summit_names_in_article_system_prompt(),
+                'system_prompt':compute_label_countries_in_article_system_prompt(),
                 'columns':columns_countries,
                 'path_to_add':'countries'
             }
@@ -665,9 +572,7 @@ def main():
             incident_summarize_system_prompt=compute_incident_summary_system_prompt(),
             incident_columns_list_to_list=incident_columns_list_to_list,
             incident_columns_string_to_list=incident_columns_string_to_list,
-            incident_columns_added=incident_columns_added,
-            incident_clean_victims=False,
-            incident_clean_victims_system_prompt=None
+            incident_columns_added=incident_columns_added
         )
 
         bucket = get_bucket()
@@ -685,17 +590,14 @@ def main():
             'content',
             'summary',
             'cleaned_participating_countries',
-            'cleaned_summit_name',
         ]].rename(columns={
             'date':'report_start_date',
             'num_reports':'number_of_reports_in_incident',
             'cleaned_participating_countries':'normalized_participating_countries',
-            'cleaned_summit_name':'normalized_summit_name'
         })
 
         for column in [
             'normalized_participating_countries',
-            'normalized_summit_name'
         ]:
 
             data.loc[data[column] == '[nan]',column] = '[]'
@@ -717,7 +619,6 @@ def main():
             'url',
             'source_url',
             'cleaned_participating_countries',
-            'cleaned_summit_name',
         ]].rename(columns={
             'number_of_reports':'number_of_reports_in_incident',
             'content_with_date':'content_list',
@@ -725,12 +626,10 @@ def main():
             'url':'url_list',
             'source_url':'source_url_list',
             'cleaned_participating_countries':'normalized_participating_countries',
-            'cleaned_summit_name':'normalized_summit_names'
         })
 
         for column in [
             'normalized_participating_countries',
-            'normalized_summit_names'
         ]:
 
             data.loc[data[column] == '[nan]',column] = '[]'

@@ -19,8 +19,6 @@ An incident looks roughly like this (illustrative):
   "incident_start_date": "2024-07-12",
   "initiating_countries": ["Russia"],
   "receiving_countries": ["Ukraine", "European Union"],
-  "sectors": ["Energy", "Government"],
-  "threat_actors": ["Sandworm"],
   "summary": "A coordinated cyberattack targeted Ukrainian energy-sector operators ...",
   "num_reports": 14
 }
@@ -54,7 +52,7 @@ flowchart TD
 
 - **Hybrid ML + LLM funnel**: a cheap embedding + specialized logistic-regression classifier does filtering first (see example notebook for cyber events in the cyber folder), so the expensive LLM only sees survivors; a local Gemma model handles the high-volume summarization stage to control API cost.
 - **Temporal sliding-window incident clustering**: summaries are clustered week-pair by week-pair (cosine similarity → graph connected components), then cluster labels are merged across overlapping windows; large incidents are re-clustered with HDBSCAN + KNN. See `[geoinsights_data/utils/cluster.py](./geoinsights_data/utils/cluster.py)`.
-- **Controlled-vocabulary normalization**: noisy LLM extractions (countries, sectors, threat actors) are mapped to controlled vocabularies via PolyFuzz, with MITRE ATT&CK alias resolution.
+- **Controlled-vocabulary normalization**: noisy LLM country extractions are mapped to a controlled vocabulary via PolyFuzz.
 - **Cross-domain schema unification**: five domain schemas collapse into one event model, with rules such as EU aggregation.
 - **Multilingual by design**: keyword sets span ~25 languages at the GDELT query layer.
 
@@ -69,13 +67,13 @@ geoinsights_data/
 ├── cyber/ military_aid/ military_offensive/ sanctions/ summits/
 │                    # Per-domain prompts.py + keywords.yaml
 └── utils/           # Shared stages: collect, translate, classify, add_content,
-                     # llm, local_llms, cluster, incident_summarize, rules
+                     # llm, local_llms, cluster, incident_summarize
 tests/               # Unit tests
 ```
 
 ## Tech stack
 
-Python 3.12 · GCP (Cloud Run Jobs, BigQuery, Cloud Storage, Artifact Registry, Cloud Scheduler) · scikit-learn · PyTorch · HDBSCAN · OpenAI (embeddings + LLMs) · local Gemma via llama-cpp · newspaper3k · PolyFuzz · MITRE ATT&CK (attackcti) · pandas / pyarrow · Docker.
+Python 3.12 · GCP (Cloud Run Jobs, BigQuery, Cloud Storage, Artifact Registry, Cloud Scheduler) · scikit-learn · PyTorch · HDBSCAN · OpenAI (embeddings + LLMs) · local Gemma via llama-cpp · newspaper3k · PolyFuzz · pandas / pyarrow · Docker.
 
 ## Configuration
 

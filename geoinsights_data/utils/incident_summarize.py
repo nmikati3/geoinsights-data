@@ -1,5 +1,5 @@
 import pandas as pd
-from geoinsights_data.utils.llm import summarize_data, clean_victims_in_data, compute_embeddings
+from geoinsights_data.utils.llm import summarize_data, compute_embeddings
 import ast
 import numpy as np
 from collections import Counter
@@ -59,9 +59,7 @@ def incident_summarize_data(
         system_prompt,
         columns_list_to_list,
         columns_list_to_string,
-        columns_added,
-        clean_victims,
-        clean_victims_system_prompt
+        columns_added
     ):
 
     incidents = create_incident_table(df,columns_list_to_list,columns_list_to_string)
@@ -109,9 +107,6 @@ def incident_summarize_data(
     to_summarize['incident_start_date'] = pd.to_datetime(to_summarize['incident_start_date'],format='ISO8601')
     to_summarize['incident_summary'] = to_summarize['incident_summary'].combine_first(to_summarize['summaries'].str[0])
     to_summarize['incident_summary'] = 'Incident Start Date: ' + to_summarize['incident_start_date'].astype(str) + '\n'  + to_summarize['incident_summary']
-
-    if clean_victims:
-        to_summarize = clean_victims_in_data(to_summarize,clean_victims_system_prompt)
 
     incidents = pd.concat([to_summarize,already_summarized]).reset_index(drop=True)
     incidents['incident_start_date'] = pd.to_datetime(incidents['incident_start_date'],format='ISO8601')
