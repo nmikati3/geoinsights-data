@@ -1,8 +1,6 @@
-from geoinsights_data.utils.collect import get_countries
+from geoinsights_data.reference import COUNTRIES
 
-
-def compute_llm_classify_article_system_prompt():
-  system_prompt = '''
+LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT = '''
 Your goal is to determine whether press articles describe one nation attacking another nation or not.
 You will be provided with an article's content, and you will output a json object containing the following information:
 
@@ -11,12 +9,7 @@ You will be provided with an article's content, and you will output a json objec
 }
 '''
 
-  return system_prompt
-
-
-def compute_summarize_article_system_prompt():
-
-  system_prompt = """
+SUMMARIZE_ARTICLE_SYSTEM_PROMPT = """
 Your goal is to extract a 1-sentence summary in English from articles describing military offensives.
 You will be provided with an article's content, and you will output a json object containing the following information:
 
@@ -31,14 +24,7 @@ You may already have prior knowledge of the military offensives from your traini
 All your answers MUST be in English.
 """
 
-  return system_prompt
-
-
-def compute_label_countries_in_article_system_prompt():
-
-  countries = get_countries()
-
-  system_prompt = """
+LABEL_COUNTRIES_IN_ARTICLE_SYSTEM_PROMPT = """
 <role>
 Your goal is to extract information from articles describing military offensives.
 </role>
@@ -59,15 +45,10 @@ attacking_countries must take values in the following list: {countries}
 targeted_countries must take values in the following list: {countries}
 </instructions>
 """.format(
-    countries=';'.join(countries)
+    countries=';'.join(COUNTRIES)
   )
 
-  return system_prompt
-
-
-def compute_incident_summary_system_prompt():
-
-  system_prompt = f"""
+INCIDENT_SUMMARY_SYSTEM_PROMPT = f"""
 <role>
 Your goal is to extract a 1-sentence summary in English from articles describing military offensives.
 </role>
@@ -92,5 +73,3 @@ Each article contains the date when it was published. Articles published at a la
 All the articles should talk about the same event, however, in case there are multiple events, make sure to only report information from the main event discussed in most of the articles.
 </instructions>
 """
-  
-  return system_prompt

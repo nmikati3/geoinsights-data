@@ -1,5 +1,5 @@
 import pickle
-from geoinsights_data.utils.collect import get_bucket
+from geoinsights_data.storage.cloud_storage import get_bucket
 from geoinsights_data.utils.llm import compute_embeddings
 import numpy as np
 import os

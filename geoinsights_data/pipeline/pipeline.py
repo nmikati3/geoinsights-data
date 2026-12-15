@@ -1,10 +1,9 @@
-from geoinsights_data.utils.collect import (
-    get_countries,
+from geoinsights_data.reference import COUNTRIES
+from geoinsights_data.storage.cloud_storage import (
     get_bucket,
     get_csv_data
 )
 from geoinsights_data.utils.pipeline_func import run_pipeline
-from geoinsights_data.utils.collect import clean_for_api_and_write_as_json
 import os
 
 def main():
@@ -12,23 +11,23 @@ def main():
 
     if task_index == 0:
 
-        from geoinsights_data.cyber.prompts import (
-            compute_llm_classify_article_system_prompt,
-            compute_summarize_article_system_prompt,
-            compute_label_countries_in_article_system_prompt,
-            compute_incident_summary_system_prompt
+        from geoinsights_data.domains.cyber_prompts import (
+            LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT,
+            SUMMARIZE_ARTICLE_SYSTEM_PROMPT,
+            LABEL_COUNTRIES_IN_ARTICLE_SYSTEM_PROMPT,
+            INCIDENT_SUMMARY_SYSTEM_PROMPT
         )
 
         columns_countries = {
             "attacking_countries": {
                 "column_type":"list",
-                "reference_labels":get_countries(),
+                "reference_labels":COUNTRIES,
                 "matching_type":"fuzzy",
                 "threshold":0.7
             },
             "targeted_countries": {
                 "column_type":"list",
-                "reference_labels":get_countries(),
+                "reference_labels":COUNTRIES,
                 "matching_type":"fuzzy",
                 "threshold":0.7
             }
@@ -45,7 +44,7 @@ def main():
 
         labels = [
             {
-                'system_prompt':compute_label_countries_in_article_system_prompt(),
+                'system_prompt':LABEL_COUNTRIES_IN_ARTICLE_SYSTEM_PROMPT,
                 'columns':columns_countries,
                 'path_to_add':'countries'
             }
@@ -56,13 +55,13 @@ def main():
             yaml_path='cyber/keywords.yaml',
             model_path='cyber/models/linear-classifier/cyber_classification_model.pkl',
             threshold='CYBER_CLASSIFICATION_THRESHOLD',
-            llm_classify_system_prompt=compute_llm_classify_article_system_prompt(),
-            summarize_system_prompt=compute_summarize_article_system_prompt(),
+            llm_classify_system_prompt=LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT,
+            summarize_system_prompt=SUMMARIZE_ARTICLE_SYSTEM_PROMPT,
             labels=labels,
             threshold_cluster_all=0.7,
             threshold_recluster=0.85,
             incident_write_file_path='cyber/incidents/incidents.csv',
-            incident_summarize_system_prompt=compute_incident_summary_system_prompt(),
+            incident_summarize_system_prompt=INCIDENT_SUMMARY_SYSTEM_PROMPT,
             incident_columns_list_to_list=incident_columns_list_to_list,
             incident_columns_string_to_list=incident_columns_string_to_list,
             incident_columns_added=incident_columns_added
@@ -101,8 +100,6 @@ def main():
 
         data['report_start_date'] = data['report_start_date'].astype(str).str[:10]
 
-        clean_for_api_and_write_as_json(base_url='databases/global_cyberattacks_database_reports.json',bucket=bucket,data=data)
-
         data = get_csv_data('cyber/incidents/incidents.csv',bucket)
 
         data = data[[
@@ -136,28 +133,25 @@ def main():
 
         data['incident_summary'] = data['incident_summary'].str.split('\n').str[1:].apply(lambda x: '\n'.join(x)) #removing the date from the incident summary
 
-        clean_for_api_and_write_as_json(base_url='databases/global_cyberattacks_database_incidents.json',bucket=bucket,data=data)
-
-
     elif task_index == 1:
 
-        from geoinsights_data.military_aid.prompts import (
-            compute_llm_classify_article_system_prompt,
-            compute_summarize_article_system_prompt,
-            compute_label_countries_in_article_system_prompt,
-            compute_incident_summary_system_prompt
+        from geoinsights_data.domains.military_aid_prompts import (
+            LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT,
+            SUMMARIZE_ARTICLE_SYSTEM_PROMPT,
+            LABEL_COUNTRIES_IN_ARTICLE_SYSTEM_PROMPT,
+            INCIDENT_SUMMARY_SYSTEM_PROMPT
         )
 
         columns_countries = {
             "providing_countries": {
                 "column_type":"list",
-                "reference_labels":get_countries(),
+                "reference_labels":COUNTRIES,
                 "matching_type":"fuzzy",
                 "threshold":0.7
             },
             "receiving_countries": {
                 "column_type":"list",
-                "reference_labels":get_countries(),
+                "reference_labels":COUNTRIES,
                 "matching_type":"fuzzy",
                 "threshold":0.7
             }
@@ -174,7 +168,7 @@ def main():
 
         labels = [
             {
-                'system_prompt':compute_label_countries_in_article_system_prompt(),
+                'system_prompt':LABEL_COUNTRIES_IN_ARTICLE_SYSTEM_PROMPT,
                 'columns':columns_countries,
                 'path_to_add':'countries'
             }
@@ -185,13 +179,13 @@ def main():
             yaml_path='geopolitics/military-aid/keywords.yaml',
             model_path='geopolitics/military-aid/models/military-aid_classification_model.pkl',
             threshold='MILITARY_AID_CLASSIFICATION_THRESHOLD',
-            llm_classify_system_prompt=compute_llm_classify_article_system_prompt(),
-            summarize_system_prompt=compute_summarize_article_system_prompt(),
+            llm_classify_system_prompt=LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT,
+            summarize_system_prompt=SUMMARIZE_ARTICLE_SYSTEM_PROMPT,
             labels=labels,
             threshold_cluster_all=0.9,
             threshold_recluster=0.91,
             incident_write_file_path='geopolitics/military-aid/incidents_summarized.csv',
-            incident_summarize_system_prompt=compute_incident_summary_system_prompt(),
+            incident_summarize_system_prompt=INCIDENT_SUMMARY_SYSTEM_PROMPT,
             incident_columns_list_to_list=incident_columns_list_to_list,
             incident_columns_string_to_list=incident_columns_string_to_list,
             incident_columns_added=incident_columns_added
@@ -230,8 +224,6 @@ def main():
 
         data['report_start_date'] = data['report_start_date'].astype(str).str[:10]
 
-        clean_for_api_and_write_as_json(base_url='databases/military_aid_announcements_database_reports.json',bucket=bucket,data=data)
-
         data = get_csv_data('geopolitics/military-aid/incidents_summarized.csv',bucket)
 
         data = data[[
@@ -265,27 +257,26 @@ def main():
 
         data['incident_summary'] = data['incident_summary'].str.split('\n').str[1:].apply(lambda x: '\n'.join(x)) #removing the date from the incident summary
 
-        clean_for_api_and_write_as_json(base_url='databases/military_aid_announcements_database_incidents.json',bucket=bucket,data=data)
 
     elif task_index == 2:
 
-        from geoinsights_data.military_offensive.prompts import (
-            compute_llm_classify_article_system_prompt,
-            compute_summarize_article_system_prompt,
-            compute_label_countries_in_article_system_prompt,
-            compute_incident_summary_system_prompt
+        from geoinsights_data.domains.military_offensive_prompts import (
+            LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT,
+            SUMMARIZE_ARTICLE_SYSTEM_PROMPT,
+            LABEL_COUNTRIES_IN_ARTICLE_SYSTEM_PROMPT,
+            INCIDENT_SUMMARY_SYSTEM_PROMPT
         )
 
         columns_countries = {
             "attacking_countries": {
                 "column_type":"list",
-                "reference_labels":get_countries(),
+                "reference_labels":COUNTRIES,
                 "matching_type":"fuzzy",
                 "threshold":0.7
             },
             "targeted_countries": {
                 "column_type":"list",
-                "reference_labels":get_countries(),
+                "reference_labels":COUNTRIES,
                 "matching_type":"fuzzy",
                 "threshold":0.7
             }
@@ -302,7 +293,7 @@ def main():
 
         labels = [
             {
-                'system_prompt':compute_label_countries_in_article_system_prompt(),
+                'system_prompt':LABEL_COUNTRIES_IN_ARTICLE_SYSTEM_PROMPT,
                 'columns':columns_countries,
                 'path_to_add':'countries'
             }
@@ -313,13 +304,13 @@ def main():
             yaml_path='geopolitics/military-offensive/keywords.yaml',
             model_path='geopolitics/military-offensive/models/military_offensive_classification_model.pkl',
             threshold='MILITARY_OFFENSIVE_CLASSIFICATION_THRESHOLD',
-            llm_classify_system_prompt=compute_llm_classify_article_system_prompt(),
-            summarize_system_prompt=compute_summarize_article_system_prompt(),
+            llm_classify_system_prompt=LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT,
+            summarize_system_prompt=SUMMARIZE_ARTICLE_SYSTEM_PROMPT,
             labels=labels,
             threshold_cluster_all=0.7,
             threshold_recluster=0.85,
             incident_write_file_path='geopolitics/military-offensive/incidents_summarized.csv',
-            incident_summarize_system_prompt=compute_incident_summary_system_prompt(),
+            incident_summarize_system_prompt=INCIDENT_SUMMARY_SYSTEM_PROMPT,
             incident_columns_list_to_list=incident_columns_list_to_list,
             incident_columns_string_to_list=incident_columns_string_to_list,
             incident_columns_added=incident_columns_added
@@ -358,8 +349,6 @@ def main():
 
         data['report_start_date'] = data['report_start_date'].astype(str).str[:10]
 
-        clean_for_api_and_write_as_json(base_url='databases/military_offensive_database_reports.json',bucket=bucket,data=data)
-
         data = get_csv_data('geopolitics/military-offensive/incidents_summarized.csv',bucket)
 
         data = data[[
@@ -393,27 +382,25 @@ def main():
 
         data['incident_summary'] = data['incident_summary'].str.split('\n').str[1:].apply(lambda x: '\n'.join(x)) #removing the date from the incident summary
 
-        clean_for_api_and_write_as_json(base_url='databases/military_offensive_database_incidents.json',bucket=bucket,data=data)
-
     elif task_index == 3:
 
-        from geoinsights_data.sanctions.prompts import (
-            compute_llm_classify_article_system_prompt,
-            compute_summarize_article_system_prompt,
-            compute_label_countries_in_article_system_prompt,
-            compute_incident_summary_system_prompt
+        from geoinsights_data.domains.sanctions_prompts import (
+            LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT,
+            SUMMARIZE_ARTICLE_SYSTEM_PROMPT,
+            LABEL_COUNTRIES_IN_ARTICLE_SYSTEM_PROMPT,
+            INCIDENT_SUMMARY_SYSTEM_PROMPT
         )
 
         columns_countries = {
             "imposing_country": {
                 "column_type":"string",
-                "reference_labels":get_countries(),
+                "reference_labels":COUNTRIES,
                 "matching_type":"fuzzy",
                 "threshold":0.9
             },
             "targeted_country": {
                 "column_type":"string",
-                "reference_labels":get_countries(),
+                "reference_labels":COUNTRIES,
                 "matching_type":"fuzzy",
                 "threshold":0.81
             }
@@ -431,7 +418,7 @@ def main():
 
         labels = [
             {
-                'system_prompt':compute_label_countries_in_article_system_prompt(),
+                'system_prompt':LABEL_COUNTRIES_IN_ARTICLE_SYSTEM_PROMPT,
                 'columns':columns_countries,
                 'path_to_add':'countries'
             }
@@ -442,13 +429,13 @@ def main():
             yaml_path='geopolitics/sanctions/keywords.yaml',
             model_path='geopolitics/sanctions/models/openai_sanction_classification_model.pkl',
             threshold='SANCTION_CLASSIFICATION_THRESHOLD',
-            llm_classify_system_prompt=compute_llm_classify_article_system_prompt(),
-            summarize_system_prompt=compute_summarize_article_system_prompt(),
+            llm_classify_system_prompt=LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT,
+            summarize_system_prompt=SUMMARIZE_ARTICLE_SYSTEM_PROMPT,
             labels=labels,
             threshold_cluster_all=0.7,
             threshold_recluster=0.85,
             incident_write_file_path='geopolitics/sanctions/incidents_summarized.csv',
-            incident_summarize_system_prompt=compute_incident_summary_system_prompt(),
+            incident_summarize_system_prompt=INCIDENT_SUMMARY_SYSTEM_PROMPT,
             incident_columns_list_to_list=incident_columns_list_to_list,
             incident_columns_string_to_list=incident_columns_string_to_list,
             incident_columns_added=incident_columns_added
@@ -487,8 +474,6 @@ def main():
 
         data['report_start_date'] = data['report_start_date'].astype(str).str[:10]
 
-        clean_for_api_and_write_as_json(base_url='databases/sanction_announcements_database_reports.json',bucket=bucket,data=data)
-
         data = get_csv_data('geopolitics/sanctions/incidents_summarized.csv',bucket)
 
         data = data[[
@@ -522,21 +507,19 @@ def main():
 
         data['incident_summary'] = data['incident_summary'].str.split('\n').str[1:].apply(lambda x: '\n'.join(x)) #removing the date from the incident summary
 
-        clean_for_api_and_write_as_json(base_url='databases/sanction_announcements_database_incidents.json',bucket=bucket,data=data)
-
     elif task_index == 4:
 
-        from geoinsights_data.summits.prompts import (
-            compute_llm_classify_article_system_prompt,
-            compute_summarize_article_system_prompt,
-            compute_label_countries_in_article_system_prompt,
-            compute_incident_summary_system_prompt
+        from geoinsights_data.domains.summits_prompts import (
+            LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT,
+            SUMMARIZE_ARTICLE_SYSTEM_PROMPT,
+            LABEL_COUNTRIES_IN_ARTICLE_SYSTEM_PROMPT,
+            INCIDENT_SUMMARY_SYSTEM_PROMPT
         )
 
         columns_countries = {
             'participating_countries':{
                 'column_type':'list',
-                'reference_labels':get_countries(),
+                'reference_labels':COUNTRIES,
                 'matching_type':'fuzzy',
                 'threshold':0.7
             }
@@ -552,7 +535,7 @@ def main():
 
         labels = [
             {
-                'system_prompt':compute_label_countries_in_article_system_prompt(),
+                'system_prompt':LABEL_COUNTRIES_IN_ARTICLE_SYSTEM_PROMPT,
                 'columns':columns_countries,
                 'path_to_add':'countries'
             }
@@ -563,13 +546,13 @@ def main():
             yaml_path='geopolitics/summits/keywords.yaml',
             model_path='geopolitics/summits/models/summits_classification_model.pkl',
             threshold='SUMMITS_CLASSIFICATION_THRESHOLD',
-            llm_classify_system_prompt=compute_llm_classify_article_system_prompt(),
-            summarize_system_prompt=compute_summarize_article_system_prompt(),
+            llm_classify_system_prompt=LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT,
+            summarize_system_prompt=SUMMARIZE_ARTICLE_SYSTEM_PROMPT,
             labels=labels,
             threshold_cluster_all=0.8,
             threshold_recluster=0.85,
             incident_write_file_path='geopolitics/summits/incidents_summarized.csv',
-            incident_summarize_system_prompt=compute_incident_summary_system_prompt(),
+            incident_summarize_system_prompt=INCIDENT_SUMMARY_SYSTEM_PROMPT,
             incident_columns_list_to_list=incident_columns_list_to_list,
             incident_columns_string_to_list=incident_columns_string_to_list,
             incident_columns_added=incident_columns_added
@@ -605,8 +588,6 @@ def main():
 
         data['report_start_date'] = data['report_start_date'].astype(str).str[:10]
 
-        clean_for_api_and_write_as_json(base_url='databases/international_summits_database_reports.json',bucket=bucket,data=data)
-
         data = get_csv_data('geopolitics/summits/incidents_summarized.csv',bucket)
 
         data = data[[
@@ -636,8 +617,6 @@ def main():
             data[column] = data[column].fillna('[]')
 
         data['incident_summary'] = data['incident_summary'].str.split('\n').str[1:].apply(lambda x: '\n'.join(x)) #removing the date from the incident summary
-
-        clean_for_api_and_write_as_json(base_url='databases/international_summits_database_incidents.json',bucket=bucket,data=data)
 
 if __name__ == "__main__":
     main()

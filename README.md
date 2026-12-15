@@ -64,8 +64,9 @@ flowchart TD
 geoinsights_data/
 ├── pipeline/        # Main orchestrator (5 parallel domain tasks) + Dockerfile
 ├── join_datasets/   # Cross-domain merge job + Dockerfile
-├── cyber/ military_aid/ military_offensive/ sanctions/ summits/
-│                    # Per-domain prompts.py + keywords.yaml
+├── domains/         # Per-domain prompts and keywords
+├── storage/         # Cloud Storage read and write helpers
+├── reference.py     # Shared country vocabularies
 └── utils/           # Shared stages: collect, translate, classify, add_content,
                      # llm, local_llms, cluster, incident_summarize
 tests/               # Unit tests

@@ -1,8 +1,6 @@
-from geoinsights_data.utils.collect import get_countries
+from geoinsights_data.reference import COUNTRIES
 
-
-def compute_llm_classify_article_system_prompt():
-  system_prompt = '''
+LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT = '''
 Your goal is to determine whether press articles describe a cyberattack or not.
 You will be provided with an article's content, and you will output a json object containing the following information:
 
@@ -11,12 +9,7 @@ You will be provided with an article's content, and you will output a json objec
 }
 '''
 
-  return system_prompt
-
-
-def compute_summarize_article_system_prompt():
-
-  system_prompt = """
+SUMMARIZE_ARTICLE_SYSTEM_PROMPT = """
 Your goal is to extract a 1-sentence summary in English from articles describing cyberattacks.
 You will be provided with an article's content, and you will output a json object containing the following information:
 
@@ -30,15 +23,7 @@ You may already have prior knowledge of that cyberattack from your training data
 All your answers MUST be in English.
 """
 
-  return system_prompt
-
-
-
-def compute_label_countries_in_article_system_prompt():
-
-  countries = get_countries()
-
-  system_prompt = """
+LABEL_COUNTRIES_IN_ARTICLE_SYSTEM_PROMPT = """
 Your goal is to extract information from articles describing cyberattacks.
 You will be provided with an article, and you will output a json object containing the following information:
 
@@ -90,15 +75,10 @@ Answer: {{
 // The hacker group is acting in support of Ukraine, not against Ukraine, so Ukraine should not be included in the list of targeted countries. Also, even though the hacker group is acting in support of Ukraine, the article does not say that Ukraine is behind the attack, so Ukraine should not be included in the list of attacking countries.
 
 """.format(
-    countries=';'.join(countries)
+    countries=';'.join(COUNTRIES)
   )
 
-  return system_prompt
-
-
-def compute_incident_summary_system_prompt():
-
-  system_prompt = system_prompt = """
+INCIDENT_SUMMARY_SYSTEM_PROMPT = """
 Your goal is to extract a 1-sentence summary in English from articles describing cyberattacks.
 You will be provided with a list of articles that discuss the same cyberattack, and you will output a json object containing the following information:
 
@@ -112,5 +92,3 @@ You may already have prior knowledge of that cyberattack from your training data
 
 Each article contains the date when it was published. Articles published at a later date will have more accurate information on the cyberattack. Favor content from articles published at a later date.
 """
-
-  return system_prompt

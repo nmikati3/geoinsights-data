@@ -1,9 +1,10 @@
-from geoinsights_data.utils.collect import (
+from geoinsights_data.storage.cloud_storage import (
     get_csv_data,
     get_bucket,
-    concatenate_data,
     write_csv_data,
-    write_json_data,
+)
+from geoinsights_data.utils.collect import (
+    concatenate_data,
     get_to_be_processed_data,
     query_gdelt,
     preprocess_gdelt,
@@ -58,15 +59,9 @@ def collect(file_path,yaml_path):
 
     start_date = pd.to_datetime(already_collected['date'],format='ISO8601').max()
 
-    #new_data = query_data(yaml_path,start_date) #commented out for now since scraping is stopped
-    #new_data = preprocess(new_data)
-
     gdelt_data = query_gdelt(yaml_path,start_date)
     gdelt_data = preprocess_gdelt(gdelt_data)
 
-    #new_data = pd.concat([new_data,gdelt_data]).sort_values('date').drop_duplicates(subset=['url'],keep='first').reset_index(drop=True)
-
-    #data = concatenate_data(already_collected,new_data)
     data = concatenate_data(already_collected,gdelt_data)
 
     write_csv_data(data,file_path,bucket)

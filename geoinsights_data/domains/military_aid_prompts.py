@@ -1,8 +1,6 @@
-from geoinsights_data.utils.collect import get_countries
+from geoinsights_data.reference import COUNTRIES
 
-
-def compute_llm_classify_article_system_prompt():
-  system_prompt = '''
+LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT = '''
 Your goal is to determine whether press articles describe one country providing military aid to another country or not.
 You will be provided with an article's content, and you will output a json object containing the following information:
 
@@ -11,12 +9,7 @@ You will be provided with an article's content, and you will output a json objec
 }
 '''
 
-  return system_prompt
-
-
-def compute_summarize_article_system_prompt():
-
-  system_prompt = """
+SUMMARIZE_ARTICLE_SYSTEM_PROMPT = """
 Your goal is to extract a 1-sentence summary in English from articles countries providing military aid to other countries.
 You will be provided with an article's content, and you will output a json object containing the following information:
 
@@ -30,15 +23,7 @@ You may already have prior knowledge of that military aid from your training dat
 All your answers MUST be in English.
 """
 
-  return system_prompt
-
-
-
-def compute_label_countries_in_article_system_prompt():
-
-  countries = get_countries()
-
-  system_prompt = f"""
+LABEL_COUNTRIES_IN_ARTICLE_SYSTEM_PROMPT = f"""
 <role>
 Your goal is to identify the countries providing military aid and the countries receiving military aid from articles describing countries providing military aid to other countries.
 </role>
@@ -55,17 +40,12 @@ You will be provided with a list of articles, and you will output a json object 
 <instructions>
 You may already have prior knowledge of that event from your training data. You will refrain from using that knowledge and base your only answer on the articles' contents.
 
-providing_countries must take values in the following list: {countries}
-receiving_countries must take values in the following list: {countries}
+providing_countries must take values in the following list: {COUNTRIES}
+receiving_countries must take values in the following list: {COUNTRIES}
 </instructions>
 """
 
-  return system_prompt
-
-
-def compute_incident_summary_system_prompt():
-
-  system_prompt = f"""
+INCIDENT_SUMMARY_SYSTEM_PROMPT = f"""
 <role>
 Your goal is to extract a 1-sentence summary in English from articles describing countries providing military aid to other countries.
 </role>
@@ -90,5 +70,3 @@ Each article contains the date when it was published. Articles published at a la
 All the articles should talk about the same event, however, there may be some articles talking about different events. For example, the US has been provided military aid to Ukraine in its war against Russia in the form of financial aid. There have been multiple rounds of financial aid over the years, each with different amounts. While very similar, if the financial aid amount mentioned is different, then articles are talking about different events. When that's the case, make sure to only report information from the main discussed in most of the articles.
 </instructions>
 """
-  
-  return system_prompt

@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import json
 import ast
-from geoinsights_data.utils.collect import get_european_union_countries, get_csv_data, get_bucket, write_parquet_data
-from geoinsights_data.utils.collect import clean_for_api_and_write_as_json
+from geoinsights_data.reference import EUROPEAN_UNION_COUNTRIES
+from geoinsights_data.storage.cloud_storage import get_csv_data, get_bucket, write_parquet_data
 
 VARIABLES_INCIDENTS = [
     'incident_id',
@@ -44,7 +44,7 @@ VARIABLES_REPORTS = [
 
 def process_sanctions_incidents(sanctions):
 
-    eu_countries = get_european_union_countries()
+    eu_countries = EUROPEAN_UNION_COUNTRIES
 
     sanctions['cleaned_imposing_country'] = sanctions['cleaned_imposing_country'].apply(lambda x: ast.literal_eval(x))
     sanctions['cleaned_targeted_country'] = sanctions['cleaned_targeted_country'].apply(lambda x: ast.literal_eval(x))
@@ -92,7 +92,7 @@ def process_sanctions_incidents(sanctions):
 
 def process_cyber_incidents(cyber):
 
-    eu_countries = get_european_union_countries()
+    eu_countries = EUROPEAN_UNION_COUNTRIES
 
     cyber['cleaned_attacking_countries'] = cyber['cleaned_attacking_countries'].apply(lambda x: ast.literal_eval(x))
     cyber['cleaned_targeted_countries'] = cyber['cleaned_targeted_countries'].apply(lambda x: ast.literal_eval(x))
@@ -139,7 +139,7 @@ def process_cyber_incidents(cyber):
 
 def process_military_aid_incidents(military_aid):
 
-    eu_countries = get_european_union_countries()
+    eu_countries = EUROPEAN_UNION_COUNTRIES
 
     military_aid['cleaned_providing_countries'] = military_aid['cleaned_providing_countries'].apply(lambda x: ast.literal_eval(x))
     military_aid['cleaned_receiving_countries'] = military_aid['cleaned_receiving_countries'].apply(lambda x: ast.literal_eval(x))
@@ -186,7 +186,7 @@ def process_military_aid_incidents(military_aid):
 
 def process_summits_incidents(summits):
 
-    eu_countries = get_european_union_countries()
+    eu_countries = EUROPEAN_UNION_COUNTRIES
 
     summits['cleaned_participating_countries'] = summits['cleaned_participating_countries'].apply(lambda x: ast.literal_eval(x))
 
@@ -224,7 +224,7 @@ def process_summits_incidents(summits):
 
 def process_military_offensive_incidents(military_offensive):
 
-    eu_countries = get_european_union_countries()
+    eu_countries = EUROPEAN_UNION_COUNTRIES
 
     military_offensive['cleaned_attacking_countries'] = military_offensive['cleaned_attacking_countries'].apply(lambda x: ast.literal_eval(x))
     military_offensive['cleaned_targeted_countries'] = military_offensive['cleaned_targeted_countries'].apply(lambda x: ast.literal_eval(x))
@@ -271,7 +271,7 @@ def process_military_offensive_incidents(military_offensive):
 
 def process_sanctions_reports(sanctions):
 
-    eu_countries = get_european_union_countries()
+    eu_countries = EUROPEAN_UNION_COUNTRIES
 
     sanctions['cleaned_imposing_country'] = sanctions['cleaned_imposing_country'].apply(lambda x: [x])
     sanctions['cleaned_targeted_country'] = sanctions['cleaned_targeted_country'].apply(lambda x: [x])
@@ -317,7 +317,7 @@ def process_sanctions_reports(sanctions):
 
 def process_cyber_reports(cyber):
 
-    eu_countries = get_european_union_countries()
+    eu_countries = EUROPEAN_UNION_COUNTRIES
 
     list_columns = [
         'cleaned_attacking_countries',
@@ -372,7 +372,7 @@ def process_cyber_reports(cyber):
 
 def process_military_aid_reports(military_aid):
 
-    eu_countries = get_european_union_countries()
+    eu_countries = EUROPEAN_UNION_COUNTRIES
 
     list_columns = [
         'cleaned_providing_countries',
@@ -427,7 +427,7 @@ def process_military_aid_reports(military_aid):
 
 def process_summits_reports(summits):
 
-    eu_countries = get_european_union_countries()
+    eu_countries = EUROPEAN_UNION_COUNTRIES
 
     list_columns = [
         'cleaned_participating_countries'
@@ -472,7 +472,7 @@ def process_summits_reports(summits):
 
 def process_military_offensive_reports(military_offensive):
 
-    eu_countries = get_european_union_countries()
+    eu_countries = EUROPEAN_UNION_COUNTRIES
 
     list_columns = [
         'cleaned_attacking_countries',
@@ -722,8 +722,6 @@ def join_datasets_incidents(
 
     incidents_for_json['incident_summary'] = incidents_for_json['incident_summary'].str.split('\n').str[1:].apply(lambda x: '\n'.join(x)) #removing the date from the incident summary
 
-    clean_for_api_and_write_as_json(base_url='databases/global_geopolitical_events_database_incidents.json',bucket=bucket,data=incidents_for_json)
-
     embeddings = merge_embeddings(embeddings_datasets)
     incidents = merge_incidents_and_embeddings(incidents,embeddings)
 
@@ -757,7 +755,5 @@ def join_datasets_reports(
     military_offensive = process_military_offensive_reports(military_offensive)
 
     reports = merge_datasets_reports(sanctions,cyber,military_aid,summits,military_offensive)
-
-    clean_for_api_and_write_as_json(base_url='databases/global_geopolitical_events_database_reports.json',bucket=bucket,data=reports)
 
     return 'databases/global_geopolitical_events_database_reports.json'
