@@ -1,13 +1,13 @@
 from geoinsights_data.storage.cloud_storage import (
     get_csv_data,
+    get_parquet_data,
     get_bucket,
     write_csv_data,
 )
+from geoinsights_data.bronze.gdelt import query_gdelt, preprocess_gdelt
 from geoinsights_data.utils.collect import (
     concatenate_data,
     get_to_be_processed_data,
-    query_gdelt,
-    preprocess_gdelt,
 )
 from geoinsights_data.utils.translate import translate_dataset
 from geoinsights_data.utils.classify import classify_data
@@ -59,8 +59,10 @@ def collect(file_path,yaml_path):
 
     start_date = pd.to_datetime(already_collected['date'],format='ISO8601').max()
 
-    gdelt_data = query_gdelt(yaml_path,start_date)
-    gdelt_data = preprocess_gdelt(gdelt_data)
+    incoming_path = file_path.replace('.csv','_incoming.parquet')
+    end_date = pd.to_datetime(start_date) + pd.Timedelta(days=2)
+    query_gdelt(yaml_path,start_date,incoming_path,end_date)
+    gdelt_data = preprocess_gdelt(get_parquet_data(incoming_path,bucket))
 
     data = concatenate_data(already_collected,gdelt_data)
 

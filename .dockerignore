@@ -3,9 +3,9 @@
 .gitignore
 
 # Python
-__pycache__/
-*.py[cod]
-*$py.class
+**/__pycache__/
+**/*.py[cod]
+**/*$py.class
 *.so
 .Python
 venv/
@@ -37,8 +37,8 @@ ENV/
 *.swo
 
 # OS
-.DS_Store
-Thumbs.db
+**/.DS_Store
+**/Thumbs.db
 
 # Application specific
 *.log
@@ -46,7 +46,8 @@ Thumbs.db
 uploads/
 
 # Environment variables
-.env
+**/.env
+**/.env.*
 
 # Local / runtime caches (Hugging Face hub cache, not baked into the image)
 .cache/

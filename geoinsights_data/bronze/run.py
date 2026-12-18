@@ -1,67 +1,96 @@
 from geoinsights_data.storage.cloud_storage import (
     get_bucket,
-    get_csv_data,
-    write_csv_data
+    get_json_data,
+    write_json_data,
 )
+import logging
 import os
-import pandas as pd
-from geoinsights_data.bronze.gdelt import query_gdelt, preprocess_gdelt
-from geoinsights_data.utils.collect import concatenate_data
-from geoinsights_data.storage.cloud_storage import write_csv_data
+import sys
+from datetime import datetime, timedelta, timezone
+from geoinsights_data.bronze.gdelt import query_gdelt
+
+logger = logging.getLogger(__name__)
+
+# Each run queries from the watermark through this many days, then advances the watermark to that end.
+WINDOW_DAYS = 2
+
+# Cloud Run task index 0–4. Keyword files live in geoinsights_data/domains.
+DOMAINS = (
+    ('bronze/cyber', 'cyber_keywords.yaml'),
+    ('bronze/military_aid', 'military_aid_keywords.yaml'),
+    ('bronze/military_offensive', 'military_offensive_keywords.yaml'),
+    ('bronze/sanctions', 'sanctions_keywords.yaml'),
+    ('bronze/summits', 'summits_keywords.yaml'),
+)
 
 
-def collect(file_path,yaml_path):
+def collect(directory,yaml_path):
 
     bucket = get_bucket()
-    already_collected = get_csv_data(file_path,bucket)
+    watermark_path = f'{directory}/watermark.json'
+    watermark = get_json_data(watermark_path,bucket)
+    queried_through = datetime.fromisoformat(watermark['queried_through']).date()
+    today = datetime.now(timezone.utc).date()
+    start_date = queried_through
+    end_date = min(start_date + timedelta(days=WINDOW_DAYS), today)
+    if end_date < start_date:
+        logger.info("Watermark %s is already at %s; nothing to query", queried_through, today)
+        return
 
-    start_date = pd.to_datetime(already_collected['date'],format='ISO8601').max()
+    destination_path = (
+        f'{directory}/run_date={today.isoformat()}/'
+        f'raw_events_{start_date.isoformat()}_{end_date.isoformat()}.parquet'
+    )
+    logger.info(
+        "Collecting %s from %s through %s into gs://%s/%s",
+        directory,
+        start_date.isoformat(),
+        end_date.isoformat(),
+        bucket.name,
+        destination_path,
+    )
+    query_gdelt(yaml_path,start_date,destination_path,end_date)
 
-    gdelt_data = query_gdelt(yaml_path,start_date)
-    gdelt_data = preprocess_gdelt(gdelt_data)
-
-    data = concatenate_data(already_collected,gdelt_data)
-
-    write_csv_data(data,file_path,bucket)
+    write_json_data(
+        {'queried_through': end_date.isoformat()},
+        watermark_path,
+        bucket
+    )
+    logger.info("Updated gs://%s/%s to %s", bucket.name, watermark_path, end_date.isoformat())
 
 
 def main():
-    task_index = int(os.environ.get("CLOUD_RUN_TASK_INDEX", 0))
 
-    if task_index == 0:
+    logging.basicConfig(
+        level=logging.INFO,
+        stream=sys.stdout,
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    )
 
-        collect(
-            file_path='bronze/events/cyber.csv',
-            yaml_path='domains/cyber_keywords.yaml'
+    task_index = os.environ.get("CLOUD_RUN_TASK_INDEX")
+    if task_index is None:
+        logger.error("CLOUD_RUN_TASK_INDEX is not set")
+        raise ValueError("CLOUD_RUN_TASK_INDEX is not set")
+
+    try:
+        task_index = int(task_index)
+        if task_index < 0:
+            raise IndexError
+        directory, yaml_path = DOMAINS[task_index]
+    except (IndexError, ValueError):
+        logger.error(
+            "CLOUD_RUN_TASK_INDEX must be an integer from 0 to %s, got %r",
+            len(DOMAINS) - 1,
+            task_index,
         )
+        raise ValueError(
+            f"CLOUD_RUN_TASK_INDEX must be an integer from 0 to {len(DOMAINS) - 1}"
+        ) from None
 
-    elif task_index == 1:
+    logger.info("Task %s starting %s", task_index, directory)
+    collect(directory,yaml_path)
+    logger.info("Task %s finished %s", task_index, directory)
 
-        collect(
-            file_path='bronze/events/military_aid.csv',
-            yaml_path='domains/military_aid_keywords.yaml'
-        )
-
-    elif task_index == 2:
-
-        collect(
-            file_path='bronze/events/military_offensive.csv',
-            yaml_path='domains/military_offensive_keywords.yaml'
-        )
-
-    elif task_index == 3:
-
-        collect(
-            file_path='bronze/events/sanctions.csv',
-            yaml_path='domains/sanctions_keywords.yaml'
-        )
-
-    elif task_index == 4:
-
-        collect(
-            file_path='bronze/events/summits.csv',
-            yaml_path='domains/summits_keywords.yaml'
-        )
 
 if __name__ == "__main__":
     main()

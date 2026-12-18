@@ -52,7 +52,7 @@ def main():
 
         run_pipeline(
             file_path='cyber/events/collected.csv',
-            yaml_path='cyber/keywords.yaml',
+            yaml_path='cyber_keywords.yaml',
             model_path='cyber/models/linear-classifier/cyber_classification_model.pkl',
             threshold='CYBER_CLASSIFICATION_THRESHOLD',
             llm_classify_system_prompt=LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT,
@@ -176,7 +176,7 @@ def main():
 
         run_pipeline(
             file_path='geopolitics/military-aid/collected.csv',
-            yaml_path='geopolitics/military-aid/keywords.yaml',
+            yaml_path='military_aid_keywords.yaml',
             model_path='geopolitics/military-aid/models/military-aid_classification_model.pkl',
             threshold='MILITARY_AID_CLASSIFICATION_THRESHOLD',
             llm_classify_system_prompt=LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT,
@@ -301,7 +301,7 @@ def main():
 
         run_pipeline(
             file_path='geopolitics/military-offensive/collected.csv',
-            yaml_path='geopolitics/military-offensive/keywords.yaml',
+            yaml_path='military_offensive_keywords.yaml',
             model_path='geopolitics/military-offensive/models/military_offensive_classification_model.pkl',
             threshold='MILITARY_OFFENSIVE_CLASSIFICATION_THRESHOLD',
             llm_classify_system_prompt=LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT,
@@ -426,7 +426,7 @@ def main():
 
         run_pipeline(
             file_path='geopolitics/sanctions/collected.csv',
-            yaml_path='geopolitics/sanctions/keywords.yaml',
+            yaml_path='sanctions_keywords.yaml',
             model_path='geopolitics/sanctions/models/openai_sanction_classification_model.pkl',
             threshold='SANCTION_CLASSIFICATION_THRESHOLD',
             llm_classify_system_prompt=LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT,
@@ -543,7 +543,7 @@ def main():
 
         run_pipeline(
             file_path='geopolitics/summits/collected.csv',
-            yaml_path='geopolitics/summits/keywords.yaml',
+            yaml_path='summits_keywords.yaml',
             model_path='geopolitics/summits/models/summits_classification_model.pkl',
             threshold='SUMMITS_CLASSIFICATION_THRESHOLD',
             llm_classify_system_prompt=LLM_CLASSIFY_ARTICLE_SYSTEM_PROMPT,

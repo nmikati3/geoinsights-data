@@ -1,3 +1,5 @@
+import io
+import json
 import yaml
 import pandas as pd
 import os
@@ -41,6 +43,29 @@ def write_csv_data(data,file_path,bucket):
 
     with blob.open("w") as f:
         data.to_csv(f, index=False)
+
+
+def get_json_data(file_path,bucket):
+
+    blob = bucket.blob(file_path)
+
+    with blob.open("r") as f:
+        return json.load(f)
+
+
+def write_json_data(data,file_path,bucket):
+
+    blob = bucket.blob(file_path)
+
+    with blob.open("w") as f:
+        json.dump(data, f)
+
+
+def get_parquet_data(file_path,bucket):
+
+    blob = bucket.blob(file_path)
+
+    return pd.read_parquet(io.BytesIO(blob.download_as_bytes()))
 
 
 def write_parquet_data(data,file_path,bucket):
