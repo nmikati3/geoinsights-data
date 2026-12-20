@@ -1,0 +1,16 @@
+google-cloud-storage
+google-cloud-translate
+pandas
+pyarrow
+PyYAML
+langdetect
+setuptools>=81.0.0
+
+# Security: minimum versions for transitive dependencies (Artifact Registry scanning)
+pip>=26.1
+wheel>=0.46.2
+urllib3>=2.7.0
+pyasn1>=0.6.3
+requests>=2.33.0
+protobuf>=6.33.5
+idna>=3.15

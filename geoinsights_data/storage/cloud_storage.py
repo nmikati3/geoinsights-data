@@ -1,4 +1,3 @@
-import io
 import json
 import yaml
 import pandas as pd
@@ -65,7 +64,10 @@ def get_parquet_data(file_path,bucket):
 
     blob = bucket.blob(file_path)
 
-    return pd.read_parquet(io.BytesIO(blob.download_as_bytes()))
+    with blob.open("rb") as f:
+      df = pd.read_parquet(f)
+
+    return df
 
 
 def write_parquet_data(data,file_path,bucket):

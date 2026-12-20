@@ -218,3 +218,6 @@ __marimo__/
 .streamlit/secrets.toml
 
 .DS_Store
+# Generated VEX/CSAF documents (regenerate per image digest)
+vex/csaf.*.json
+vex/openvex.*.json

@@ -4,12 +4,13 @@ from geoinsights_data.storage.cloud_storage import (
     get_bucket,
     write_csv_data,
 )
-from geoinsights_data.bronze.gdelt import query_gdelt, preprocess_gdelt
+from geoinsights_data.bronze.gdelt import query_gdelt
+from geoinsights_data.silver.preprocess.preprocess import preprocess_gdelt
 from geoinsights_data.utils.collect import (
     concatenate_data,
     get_to_be_processed_data,
 )
-from geoinsights_data.utils.translate import translate_dataset
+from geoinsights_data.silver.preprocess.translate import translate_dataset
 from geoinsights_data.utils.classify import classify_data
 from geoinsights_data.utils.add_content import get_content
 from geoinsights_data.utils.llm import (

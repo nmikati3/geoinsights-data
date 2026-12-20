@@ -110,14 +110,3 @@ WHERE
     logger.info("BigQuery extract job %s started for %s", extract_job.job_id, output_uri)
     extract_job.result()
     logger.info("BigQuery extract job %s wrote %s", extract_job.job_id, output_uri)
-
-
-def preprocess_gdelt(data):
-
-    data['date'] = pd.to_datetime(data['date'].astype(str).str[:4] + '-' + data['date'].astype(str).str[4:6] + '-' + data['date'].astype(str).str[6:8])
-    data['preprocessed_url'] = data['url'].apply(lambda x: ' '.join(re.split(r'[!"#$%&\'()*+,-./:;<=>?@\[\\\]^_`{|}~]', max(x.split('/'), key=len))))
-
-    data = data[data['date'] <= pd.Timestamp.now()]
-    data = data.drop_duplicates(subset=['url']).reset_index(drop=True)
-
-    return data

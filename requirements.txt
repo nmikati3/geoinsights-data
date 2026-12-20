@@ -1,5 +1,5 @@
 langdetect
-deep-translator
+google-cloud-translate
 torch
 google-cloud-bigquery
 google-cloud-storage
