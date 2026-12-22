@@ -1,0 +1,25 @@
+# Dependencies for running classifier training locally:
+#
+#   cp .env.example .env    # fill in BUCKET_NAME and MISTRAL_API_KEY
+#   python -m geoinsights_data.training.run \
+#       --domain cyber \
+#       --training-data-path training/cyber/labels/v3.csv
+#
+# Run from the repo root. The -m form puts the repo root on sys.path so the
+# `geoinsights_data` imports resolve, and load_dotenv() finds the .env there;
+# running the file by path does not (unless PYTHONPATH=. is set, like the
+# Dockerfile does). Real environment variables take precedence over .env.
+#
+# GCP credentials come from `gcloud auth application-default login` (one-time)
+# or GOOGLE_APPLICATION_CREDENTIALS in the .env — get_bucket() uses
+# Application Default Credentials.
+#
+# Install with:  pip install -r geoinsights_data/training/requirements.txt
+
+google-cloud-storage
+pandas
+numpy
+scikit-learn
+mistralai
+python-dotenv
+PyYAML

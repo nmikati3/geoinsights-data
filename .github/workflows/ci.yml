@@ -28,7 +28,7 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pandas numpy scipy scikit-learn
+          pip install pytest pandas numpy scipy scikit-learn pyarrow google-cloud-storage google-cloud-bigquery PyYAML mistralai
           pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Run tests
         env:
