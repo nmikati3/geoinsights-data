@@ -1,7 +1,7 @@
 from geoinsights_data.storage.cloud_storage import (
     get_bucket,
-    get_json_data,
-    write_json_data,
+    get_watermark,
+    write_watermark,
 )
 import logging
 import os
@@ -28,8 +28,12 @@ def collect(directory,yaml_path):
 
     bucket = get_bucket()
     watermark_path = f'{directory}/watermark.json'
-    watermark = get_json_data(watermark_path,bucket)
-    queried_through = datetime.fromisoformat(watermark['queried_through']).date()
+    watermark = get_watermark(watermark_path, bucket)
+    if watermark is None:
+        raise ValueError(
+            f"No watermark at gs://{bucket.name}/{watermark_path}; seed it before the first run"
+        )
+    queried_through = datetime.fromisoformat(watermark).date()
     today = datetime.now(timezone.utc).date()
     start_date = queried_through
     end_date = min(start_date + timedelta(days=WINDOW_DAYS), today)
@@ -51,11 +55,7 @@ def collect(directory,yaml_path):
     )
     query_gdelt(yaml_path,start_date,destination_path,end_date)
 
-    write_json_data(
-        {'queried_through': end_date.isoformat()},
-        watermark_path,
-        bucket
-    )
+    write_watermark(watermark_path, end_date.isoformat(), bucket)
     logger.info("Updated gs://%s/%s to %s", bucket.name, watermark_path, end_date.isoformat())
 
 

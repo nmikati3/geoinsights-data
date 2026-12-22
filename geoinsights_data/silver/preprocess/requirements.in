@@ -1,8 +1,9 @@
 google-cloud-storage
-google-cloud-translate
 pandas
 pyarrow
 PyYAML
+ctranslate2
+sentencepiece
 langdetect
 setuptools>=81.0.0
 

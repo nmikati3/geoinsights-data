@@ -5,14 +5,17 @@
     {
       "package": "sqlite3",
       "justification": "code_not_reachable",
-      "impact_statement": "libsqlite3-0 is present only as a Python stdlib dependency of the distroless base image. This batch job never imports sqlite3 and performs no database access; the only importer in the dependency tree (pandas.io.sql) is lazily loaded and never invoked. No code path reaches the SQLite engine. Verified 2026-12-18 by grepping the job code and all installed dependencies, and by checking that no native library in the image links libsqlite3.",
+      "impact_statement": "libsqlite3-0 is present only as a Python stdlib dependency of the distroless base image. This batch job never imports sqlite3 and performs no database access; the only importer in the dependency tree (pandas.io.sql) is lazily loaded and never invoked. No code path reaches the SQLite engine. Verified 2026-12-18 by grepping the job code and all installed dependencies, and by checking that no native library in the image links libsqlite3. Re-verified 2026-12-22 after the langdetect/CTranslate2 dependency change: no sqlite usage in the job code, no runtime dependency (including ctranslate2, sentencepiece, langdetect) imports sqlite3 at load, and the new native libraries do not link libsqlite3. CVE-2026-156327 through CVE-2026-156335 added under the same justification.",
       "cves": [
         "CVE-2026-154740", "CVE-2026-154739", "CVE-2026-154742", "CVE-2026-154741",
         "CVE-2026-152923", "CVE-2026-50813", "CVE-2026-50812", "CVE-2026-145577",
         "CVE-2026-145576", "CVE-2026-119591", "CVE-2026-119586", "CVE-2026-119379",
         "CVE-2026-119378", "CVE-2026-119377", "CVE-2026-119376", "CVE-2026-119375",
         "CVE-2026-119374", "CVE-2026-119373", "CVE-2026-119372", "CVE-2026-119371",
-        "CVE-2025-70873", "CVE-2021-45346"
+        "CVE-2025-70873", "CVE-2021-45346",
+        "CVE-2026-156327", "CVE-2026-156328", "CVE-2026-156329", "CVE-2026-156330",
+        "CVE-2026-156331", "CVE-2026-156332", "CVE-2026-156333", "CVE-2026-156334",
+        "CVE-2026-156335"
       ]
     },
     {

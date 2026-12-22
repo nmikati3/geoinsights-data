@@ -76,3 +76,37 @@ def write_parquet_data(data,file_path,bucket):
 
     with blob.open("wb") as f:
         data.to_parquet(f, index=False)
+
+
+def list_files(prefix, bucket, suffix=".parquet"):
+
+    """Sorted names of the objects under prefix carrying the given suffix.
+
+    Sorted because medallion paths embed ISO dates, so lexicographic order is
+    chronological order — stages rely on this to pick the oldest pending file.
+    """
+    return sorted(
+        blob.name
+        for blob in bucket.list_blobs(prefix=prefix)
+        if blob.name.endswith(suffix)
+    )
+
+
+def get_watermark(file_path, bucket):
+
+    """Read a {'queried_through': date-string} watermark object.
+
+    Returns the date string, or None when the watermark does not exist yet
+    (stage starting from scratch). The schema is a shared convention across
+    medallion stages; the path itself is stage-specific and stays with the
+    caller.
+    """
+    if not bucket.blob(file_path).exists():
+        return None
+    return get_json_data(file_path, bucket)["queried_through"]
+
+
+def write_watermark(file_path, queried_through, bucket):
+
+    """Write a {'queried_through': date-string} watermark object."""
+    write_json_data({"queried_through": queried_through}, file_path, bucket)

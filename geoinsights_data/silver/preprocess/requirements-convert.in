@@ -1,0 +1,10 @@
+# Build-stage-only toolchain: converts the official facebook/m2m100_418M
+# snapshot to CTranslate2 int8 format inside the Docker build. Never shipped
+# to the runtime image (see the Dockerfile modelbuilder stage). Versions are
+# pinned here so the local conversion command and the image build stay in
+# sync; ctranslate2 matches the runtime lock.
+ctranslate2==4.9.4
+transformers==5.27.1
+torch==2.16.0
+sentencepiece
+huggingface_hub

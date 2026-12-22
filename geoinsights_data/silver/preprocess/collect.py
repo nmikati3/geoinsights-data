@@ -3,9 +3,10 @@ import re
 from datetime import date
 
 from geoinsights_data.storage.cloud_storage import (
-    get_json_data,
     get_parquet_data,
-    write_json_data,
+    get_watermark,
+    list_files,
+    write_watermark,
 )
 
 logger = logging.getLogger(__name__)
@@ -24,12 +25,7 @@ _RUN_DATE_RE = re.compile(r'run_date=(\d{4}-\d{2}-\d{2})')
 
 def list_bronze_files(domain, bucket):
 
-    prefix = f'bronze/{domain}/'
-    return sorted(
-        blob.name
-        for blob in bucket.list_blobs(prefix=prefix)
-        if blob.name.endswith('.parquet')
-    )
+    return list_files(f'bronze/{domain}/', bucket)
 
 
 def parse_bronze_path(path):
@@ -75,15 +71,15 @@ def translation_cache_path(domain):
 def get_silver_watermark(domain, bucket):
 
     path = silver_watermark_path(domain)
-    if not bucket.blob(path).exists():
+    watermark = get_watermark(path, bucket)
+    if watermark is None:
         logger.info("No silver watermark at gs://*/%s; starting from scratch", path)
-        return None
-    return get_json_data(path, bucket)['queried_through']
+    return watermark
 
 
 def write_silver_watermark(domain, queried_through, bucket):
 
-    write_json_data({'queried_through': queried_through}, silver_watermark_path(domain), bucket)
+    write_watermark(silver_watermark_path(domain), queried_through, bucket)
     logger.info("Silver watermark for %s advanced to %s", domain, queried_through)
 
 

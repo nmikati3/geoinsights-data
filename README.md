@@ -31,7 +31,7 @@ Five domains run as parallel tasks of a single Cloud Run Job (`CLOUD_RUN_TASK_IN
 ```mermaid
 flowchart TD
     subgraph domain["Per-domain pipeline (x5: cyber, military aid, military offensive, sanctions, summits)"]
-        A["GDELT via BigQuery<br/>(multilingual keyword filters)"] --> B[translate<br/>langdetect + Google Translate]
+        A["GDELT via BigQuery<br/>(multilingual keyword filters)"] --> B[translate<br/>langdetect + local M2M100 via CTranslate2]
         B --> C[classify<br/>embeddings + sklearn logistic regression]
         C --> D[add_content<br/>full-article extraction]
         D --> E[llm_classify<br/>LLM precision filter]
@@ -91,6 +91,7 @@ The pipeline is configured entirely through environment variables (no secrets in
 | `CLOUD_RUN_TASK_INDEX`                       | Selects the domain (0–4) when running the pipeline job                   |
 | `*_CLASSIFICATION_THRESHOLD`                 | Per-domain classifier thresholds (e.g. `CYBER_CLASSIFICATION_THRESHOLD`) |
 | `LLAMA_MODEL_PATH`, `LLAMA_N_CTX`, `HF_HOME` | Local LLM (summarization) settings                                       |
+| `TRANSLATE_MODEL_NAME`                     | Local translation model (baked into the silver preprocess image; override to swap models)      |
 
 
 Trained classifier models (`*.pkl`) and all CSV/JSON state live in the GCS bucket, not in the repo.
@@ -103,7 +104,7 @@ Scheduler setup.
 ## Data sources & licensing
 
 - Article discovery uses the public **GDELT GKG** dataset on BigQuery — review the [GDELT terms](https://www.gdeltproject.org/about.html#termsofuse).
-- Enrichment calls the **OpenAI API** and **Google Translate**; review their terms before redistributing derived data.
+- Enrichment calls the **OpenAI API**; translation runs locally (langdetect + M2M100, the latter baked into the preprocess image). Review the API terms before redistributing derived data.
 - This project's code is licensed under [Apache-2.0](./LICENSE). It is **not** affiliated with or endorsed by GDELT, OpenAI, Google, or MITRE.
 
 ## Known simplifications
