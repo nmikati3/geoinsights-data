@@ -1,0 +1,29 @@
+# Runtime deps for the classification image. ONE image serves both Cloud Run
+# jobs — classification inference (default CMD) and classifier training (job
+# overrides the command to geoinsights_data/training/run.py) — so this lists
+# the union of both jobs' deps. Lock with:
+#
+#   uv pip compile geoinsights_data/silver/classify/requirements.in \
+#     --generate-hashes --python-version 3.13 \
+#     --python-platform x86_64-manylinux_2_28 \
+#     -o geoinsights_data/silver/classify/requirements.txt
+#
+# (same flags as the preprocess lock, minus --torch-backend: no torch here)
+
+google-cloud-storage
+pandas
+numpy
+pyarrow        # parquet I/O (classification stage reads/writes parquet)
+scikit-learn   # training only; inference scores with numpy, no sklearn
+mistralai      # embeddings (lazy-imported; needed at runtime only)
+PyYAML         # cloud_storage.py imports yaml at module top (both jobs)
+python-dotenv  # training/run.py loads .env locally (no-op on Cloud Run)
+
+# Security: minimum versions for transitive dependencies (Artifact Registry scanning)
+pip>=26.1
+wheel>=0.46.2
+urllib3>=2.7.0
+pyasn1>=0.6.3
+requests>=2.33.0
+protobuf>=6.33.5
+idna>=3.15

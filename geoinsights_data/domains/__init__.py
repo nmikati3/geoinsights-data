@@ -28,3 +28,16 @@ TEXT_COLUMNS = {
     'sanctions': 'preprocessed_url',
     'summits': 'translated_url',
 }
+
+# Model version pinned per domain: the timestamped folder under
+# classification_models_training/{domain}/ whose params.json inference scores
+# with. To promote a new model, update the version here (PR, rebuild,
+# redeploy); to roll back, git revert. The bucket's latest.json is only
+# training's "newest candidate" pointer and is NOT read at inference.
+MODEL_VERSIONS = {
+    'cyber': '20261222T225514Z',
+    'military_aid': '20261222T232055Z',
+    'military_offensive': '20261222T232156Z',
+    'sanctions': '20261222T232304Z',
+    'summits': '20261222T232348Z',
+}

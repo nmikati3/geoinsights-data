@@ -2,6 +2,7 @@ import logging
 import os
 import sys
 
+from geoinsights_data.domains import DOMAINS
 from geoinsights_data.silver.preprocess.collect import (
     get_silver_watermark,
     load_bronze_file,
@@ -16,9 +17,6 @@ from geoinsights_data.silver.preprocess.preprocess import preprocess_gdelt
 from geoinsights_data.storage.cloud_storage import get_bucket, write_parquet_data
 
 logger = logging.getLogger(__name__)
-
-# One silver task per domain, mirroring the bronze CLOUD_RUN_TASK_INDEX layout.
-DOMAINS = ('cyber', 'military_aid', 'military_offensive', 'sanctions', 'summits')
 
 
 def process_domain(domain, bucket):

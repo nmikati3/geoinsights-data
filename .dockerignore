@@ -51,3 +51,6 @@ uploads/
 
 # Local / runtime caches (Hugging Face hub cache, not baked into the image)
 .cache/
+
+# Security review artifacts (local only, never ship or upload in build context)
+.sunfire/

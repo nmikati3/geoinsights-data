@@ -1,0 +1,202 @@
+{
+  "image": "2_classify",
+  "description": "VEX statements for the 2_classify Cloud Run job image (distroless python3-debian13, same base as silver-preprocess). CVEs transcribed from the Artifact Analysis scan of the pushed image digest sha256:77e53e16cd60c8e984836216b33af7f211481d4c04512439de42396909337c9d (2026-12-23). not_affected entries were re-verified empirically against THIS image (see impact_statements); expat moved from not_affected (preprocess) to needs_review because libexpat is loaded via google.cloud.storage -> xml.etree. needs_review entries are NOT filed.",
+  "not_affected": [
+    {
+      "package": "sqlite3",
+      "justification": "code_not_reachable",
+      "impact_statement": "libsqlite3-0 is present only as a Python stdlib dependency of the distroless base image. This batch job never imports sqlite3 and performs no database access; the only importer in the dependency tree (pandas.io.sql) is lazily loaded and never invoked. No code path reaches the SQLite engine. Verified 2026-12-23 against the pushed classify image digest sha256:77e53e16cd60... by importing both job entrypoints and executing the classify path (parquet read, score, filter, write) inside the container, then inspecting /proc/self/maps and sys.modules: sqlite3 is not mapped into the process and its Python module is never imported.",
+      "cves": [
+        "CVE-2026-50813",
+        "CVE-2026-50812",
+        "CVE-2026-156335",
+        "CVE-2026-156334",
+        "CVE-2026-156333",
+        "CVE-2026-156332",
+        "CVE-2026-156331",
+        "CVE-2026-156330",
+        "CVE-2026-156329",
+        "CVE-2026-156328",
+        "CVE-2026-156327",
+        "CVE-2026-154742",
+        "CVE-2026-154741",
+        "CVE-2026-154740",
+        "CVE-2026-154739",
+        "CVE-2026-152923",
+        "CVE-2026-145577",
+        "CVE-2026-145576",
+        "CVE-2026-119591",
+        "CVE-2026-119586",
+        "CVE-2026-119379",
+        "CVE-2026-119378",
+        "CVE-2026-119377",
+        "CVE-2026-119376",
+        "CVE-2026-119375",
+        "CVE-2026-119374",
+        "CVE-2026-119373",
+        "CVE-2026-119372",
+        "CVE-2026-119371",
+        "CVE-2025-70873",
+        "CVE-2021-45346"
+      ]
+    },
+    {
+      "package": "libtirpc",
+      "justification": "code_not_reachable",
+      "impact_statement": "libtirpc3t64 is present via the Debian python3.13 dependency chain (NIS/RPC support). This job makes no RPC or NFS calls and imports nothing that uses SunRPC. No code path reaches libtirpc. Verified 2026-12-23 against the pushed classify image digest sha256:77e53e16cd60... by importing both job entrypoints and executing the classify path (parquet read, score, filter, write) inside the container, then inspecting /proc/self/maps and sys.modules: libtirpc is not mapped into the process and its Python module is never imported.",
+      "cves": [
+        "CVE-2026-85977",
+        "CVE-2026-85231",
+        "CVE-2026-104357",
+        "CVE-2026-141999"
+      ]
+    },
+    {
+      "package": "krb5",
+      "justification": "code_not_reachable",
+      "impact_statement": "libkrb5-3 and related libraries are present via the Debian python3.13 dependency chain (GSSAPI support). This job authenticates to Google Cloud exclusively via Application Default Credentials (service-account OAuth2); it makes no Kerberos/GSSAPI calls and imports nothing that uses them. No code path reaches the Kerberos libraries. Verified 2026-12-23 against the pushed classify image digest sha256:77e53e16cd60... by importing both job entrypoints and executing the classify path (parquet read, score, filter, write) inside the container, then inspecting /proc/self/maps and sys.modules: krb5 is not mapped into the process and its Python module is never imported.",
+      "cves": [
+        "CVE-2026-107778",
+        "CVE-2026-107708",
+        "CVE-2024-26461",
+        "CVE-2024-26458",
+        "CVE-2018-5709",
+        "CVE-2026-144716",
+        "CVE-2026-144714",
+        "CVE-2026-144713",
+        "CVE-2026-138338",
+        "CVE-2026-137717",
+        "CVE-2026-131918",
+        "CVE-2026-131917"
+      ]
+    },
+    {
+      "package": "ncurses",
+      "justification": "code_not_reachable",
+      "impact_statement": "libncursesw6/libtinfo6 are present via the Debian python3.13 dependency chain (readline support for the interactive interpreter). This job runs as a non-interactive batch process with no TTY; readline and ncurses are never initialized. No code path reaches ncurses. Verified 2026-12-23 against the pushed classify image digest sha256:77e53e16cd60... by importing both job entrypoints and executing the classify path (parquet read, score, filter, write) inside the container, then inspecting /proc/self/maps and sys.modules: ncurses is not mapped into the process and its Python module is never imported.",
+      "cves": [
+        "CVE-2025-69720",
+        "CVE-2025-6141"
+      ]
+    }
+  ],
+  "needs_review": [
+    {
+      "package": "expat",
+      "reason": "libexpat1 IS loaded at runtime in this image: google.cloud.storage imports xml.etree.ElementTree at module load, which loads pyexpat (verified via /proc/self/maps on digest sha256:77e53e16cd60..., 2026-12-23). The silver-preprocess not_affected justification ('no code imports xml') does NOT carry over to this image, and likely not to preprocess either (same dependency) \u2014 re-verify those filed statements. The classify job itself parses no XML and GCS responses arrive from Google over TLS, but per-CVE assessment is required before any not_affected filing. Includes 5 High-severity CVEs.",
+      "cves": [
+        "CVE-2026-141596",
+        "CVE-2026-141595",
+        "CVE-2026-137992",
+        "CVE-2026-118370",
+        "CVE-2026-117610",
+        "CVE-2026-139881",
+        "CVE-2026-134703",
+        "CVE-2026-128241",
+        "CVE-2026-124317",
+        "CVE-2025-66382",
+        "CVE-2026-115506",
+        "CVE-2026-113351",
+        "CVE-2026-137951"
+      ]
+    },
+    {
+      "package": "openssl",
+      "reason": "TLS is actively used: the google-cloud-storage client talks to GCS over HTTPS, so libssl3t64 code IS reached. 'Not affected' cannot be justified generically; each CVE needs individual assessment (affected version range, required cipher/protocol). CVE-2026-120664 (High) is new in the 2026-12-23 classify scan and has no statement yet. libssl/libcrypto confirmed loaded in the pushed image.",
+      "cves": [
+        "CVE-2026-120664",
+        "CVE-2026-95690",
+        "CVE-2026-121481"
+      ]
+    },
+    {
+      "package": "python3.13",
+      "reason": "The interpreter itself runs, so interpreter-level CVEs cannot be justified away as a class. Assess per-CVE: many require specific stdlib modules this job never imports (verify per CVE), others may be reachable. Track Debian fixes and rebuild when patched.",
+      "cves": [
+        "CVE-2026-147483",
+        "CVE-2026-87910",
+        "CVE-2026-82049",
+        "CVE-2026-7210",
+        "CVE-2026-19672",
+        "CVE-2026-19553",
+        "CVE-2026-19552",
+        "CVE-2026-19445",
+        "CVE-2026-18503",
+        "CVE-2026-17084",
+        "CVE-2026-16052",
+        "CVE-2026-15806",
+        "CVE-2026-15310",
+        "CVE-2026-15308",
+        "CVE-2026-124249",
+        "CVE-2026-12345",
+        "CVE-2026-116566",
+        "CVE-2026-115791",
+        "CVE-2026-115559",
+        "CVE-2026-114583",
+        "CVE-2026-103995",
+        "CVE-2025-15367",
+        "CVE-2025-15366",
+        "CVE-2025-12781",
+        "CVE-2026-3479",
+        "CVE-2026-12003",
+        "CVE-2026-115557"
+      ]
+    },
+    {
+      "package": "glibc",
+      "reason": "libc6 is linked by every process in the image, so libc CVEs are potentially reachable by any code. Assess per-CVE (many old 'Minimal' rows are disputed or require specific functions); track Debian fixes and rebuild when patched.",
+      "cves": [
+        "CVE-2026-148716",
+        "CVE-2026-146838",
+        "CVE-2026-146837",
+        "CVE-2026-145112",
+        "CVE-2019-9192",
+        "CVE-2019-1010025",
+        "CVE-2019-1010024",
+        "CVE-2019-1010023",
+        "CVE-2019-1010022",
+        "CVE-2018-20796",
+        "CVE-2010-4756"
+      ]
+    },
+    {
+      "package": "gcc-14",
+      "reason": "libgcc-s1/gcc-14-base are runtime libraries used by the C/C++ runtime of native wheels (pandas/pyarrow). Assess per-CVE reachability; track Debian fixes and rebuild when patched. libgcc_s confirmed loaded in the pushed image (native wheels).",
+      "cves": [
+        "CVE-2026-95619",
+        "CVE-2026-125709",
+        "CVE-2026-115456",
+        "CVE-2026-115455",
+        "CVE-2026-114691",
+        "CVE-2026-114690",
+        "CVE-2026-102010"
+      ]
+    },
+    {
+      "package": "util-linux",
+      "reason": "Findings attach to libuuid1 (built from the util-linux source package). Most util-linux CVEs affect binaries that are absent from the distroless image, BUT 'uuid' is imported transitively by google-cloud-storage/google-resumable-media, and CPython's _uuid C extension can load libuuid1 at runtime. Confirm per-CVE whether the vulnerable function is in libuuid itself before filing 'not affected'. libuuid confirmed loaded in the pushed image (google-cloud-storage imports uuid).",
+      "cves": [
+        "CVE-2026-78410",
+        "CVE-2026-78409",
+        "CVE-2026-78408",
+        "CVE-2026-76642",
+        "CVE-2026-3184",
+        "CVE-2022-0563"
+      ]
+    },
+    {
+      "package": "bzip2",
+      "reason": "libbz2-1.0 is present for Python's bz2 module. pandas.io.common imports bz2 (compression handling), so the _bz2 C extension may load libbz2 at runtime depending on import order. Confirm per-CVE reachability before filing. libbz2 confirmed loaded in the pushed image (pandas imports bz2).",
+      "cves": [
+        "CVE-2026-42250"
+      ]
+    },
+    {
+      "package": "krb5 (new CVE)",
+      "reason": "CVE-2026-144715 appears in the 2026-12-23 classify scan but matches no existing statement. Per README rules, new CVEs stay Unspecified until a human reviews them. (libkrb5 itself was verified not loaded in this image; assess whether this CVE affects a loaded component.)",
+      "cves": [
+        "CVE-2026-144715"
+      ]
+    }
+  ]
+}
